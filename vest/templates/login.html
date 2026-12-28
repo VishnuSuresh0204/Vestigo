@@ -1,0 +1,50 @@
+{% extends 'commen.html' %}
+
+{% block title %}Sign In | Vestigo{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-md-6 col-lg-5">
+      <div class="card border-0 shadow-lg rounded-4 p-4 bg-white">
+        <div class="text-center mb-4">
+          <div class="vg-brand-icon mx-auto mb-3"><i class="bi bi-box-arrow-in-right"></i></div>
+          <h3 class="fw-bold mb-1">Welcome Back</h3>
+          <p class="text-muted small mb-0">Sign in to your Vestigo Admin, Shop, or Customer account</p>
+        </div>
+
+        <form method="post" action="{% url 'login' %}">
+          {% csrf_token %}
+          <div class="mb-3">
+            <label class="form-label fw-semibold small">Username</label>
+            <div class="input-group">
+              <span class="input-group-text bg-light"><i class="bi bi-person"></i></span>
+              <input type="text" name="username" class="form-control" placeholder="Enter your username" required>
+            </div>
+          </div>
+
+          <div class="mb-4">
+            <label class="form-label fw-semibold small">Password</label>
+            <div class="input-group">
+              <span class="input-group-text bg-light"><i class="bi bi-lock"></i></span>
+              <input type="password" name="password" class="form-control" placeholder="Enter your password" required>
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-gradient-primary w-100 py-2 mb-3">
+            <i class="bi bi-box-arrow-in-right me-1"></i> Sign In
+          </button>
+        </form>
+
+        <div class="border-top pt-3 text-center small text-muted">
+          Don't have an account?
+          <div class="d-flex justify-content-center gap-2 mt-2">
+            <a href="{% url 'user_registration' %}" class="btn btn-outline-teal btn-sm">Register as Customer</a>
+            <a href="{% url 'shop_registration' %}" class="btn btn-outline-warning text-dark btn-sm">Register a Shop</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
