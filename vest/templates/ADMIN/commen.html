@@ -1,0 +1,169 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Admin Console | Vestigo{% endblock %}</title>
+  <link href="{% static 'assets/img/favicon.png' %}" rel="icon">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="{% static 'assets/vendor/bootstrap/css/bootstrap.min.css' %}" rel="stylesheet">
+  <link href="{% static 'assets/vendor/bootstrap-icons/bootstrap-icons.css' %}" rel="stylesheet">
+  <style>
+    :root {
+      --vg-admin-primary: #3730a3;
+      --vg-admin-accent: #0d9488;
+      --vg-surface: #f8fafc;
+      --vg-border: #e2e8f0;
+    }
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: var(--vg-surface);
+      color: #1e293b;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    .admin-top-bar {
+      background: #0f172a;
+      color: #94a3b8;
+      font-size: 0.82rem;
+      padding: 6px 0;
+    }
+    .admin-navbar {
+      background: #ffffff;
+      border-bottom: 2px solid var(--vg-admin-primary);
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+      padding: 10px 0;
+    }
+    .admin-brand-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #3730a3 0%, #4f46e5 100%);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.2rem;
+    }
+    .nav-link-entity {
+      font-weight: 500;
+      font-size: 0.9rem;
+      color: #334155 !important;
+      padding: 8px 12px !important;
+      border-radius: 8px;
+      transition: all 0.2s;
+    }
+    .nav-link-entity:hover, .nav-link-entity.active {
+      color: #3730a3 !important;
+      background: #eef2ff;
+      font-weight: 600;
+    }
+    .entity-footer {
+      margin-top: auto;
+      background: #0f172a;
+      color: #94a3b8;
+      padding: 18px 0;
+      font-size: 0.85rem;
+    }
+  </style>
+  {% block extra_css %}{% endblock %}
+</head>
+
+<body>
+  <div class="admin-top-bar">
+    <div class="container d-flex justify-content-between align-items-center">
+      <span><i class="bi bi-shield-lock-fill text-warning me-1"></i> Vestigo Administration Console</span>
+      <div class="d-flex align-items-center gap-3">
+        <span><i class="bi bi-person-badge me-1"></i> {{ request.session.username }} <span class="badge bg-indigo" style="background:#4f46e5;">Admin</span></span>
+        <a href="{% url 'home' %}" class="text-light text-decoration-none"><i class="bi bi-globe me-1"></i> Public Site</a>
+        <a href="{% url 'logout' %}" class="text-danger text-decoration-none fw-semibold"><i class="bi bi-box-arrow-right me-1"></i> Logout</a>
+      </div>
+    </div>
+  </div>
+
+  <nav class="navbar navbar-expand-lg admin-navbar sticky-top">
+    <div class="container">
+      <a class="navbar-brand d-flex align-items-center gap-2" href="{% url 'admin_home' %}">
+        <div class="admin-brand-icon"><i class="bi bi-shield-check"></i></div>
+        <div>
+          <span class="fw-bold d-block lh-1 text-dark">Vestigo Admin</span>
+          <small class="text-muted" style="font-size: 0.72rem;">Platform Control</small>
+        </div>
+      </a>
+
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#adminNav">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+
+      <div class="collapse navbar-collapse" id="adminNav">
+        <ul class="navbar-nav me-auto ms-lg-3 gap-1">
+          <li class="nav-item">
+            <a class="nav-link nav-link-entity" href="{% url 'admin_home' %}"><i class="bi bi-speedometer2 me-1"></i> Dashboard</a>
+          </li>
+          <li class="nav-item dropdown">
+            <a class="nav-link nav-link-entity dropdown-toggle" href="#" data-bs-toggle="dropdown"><i class="bi bi-shop me-1"></i> Shops</a>
+            <ul class="dropdown-menu shadow-sm border-0">
+              <li><a class="dropdown-item" href="{% url 'admin_pending_shops' %}">Pending Approvals</a></li>
+              <li><a class="dropdown-item" href="{% url 'admin_view_shops' %}">All Shops</a></li>
+            </ul>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link nav-link-entity" href="{% url 'admin_view_users' %}"><i class="bi bi-people me-1"></i> Users</a>
+          </li>
+          <li class="nav-item dropdown">
+            <a class="nav-link nav-link-entity dropdown-toggle" href="#" data-bs-toggle="dropdown"><i class="bi bi-tags me-1"></i> Categories</a>
+            <ul class="dropdown-menu shadow-sm border-0">
+              <li><a class="dropdown-item" href="{% url 'admin_view_categories' %}">View Categories</a></li>
+              <li><a class="dropdown-item" href="{% url 'admin_add_category' %}">Add Category</a></li>
+            </ul>
+          </li>
+          <li class="nav-item dropdown">
+            <a class="nav-link nav-link-entity dropdown-toggle" href="#" data-bs-toggle="dropdown"><i class="bi bi-percent me-1"></i> Offers</a>
+            <ul class="dropdown-menu shadow-sm border-0">
+              <li><a class="dropdown-item" href="{% url 'admin_view_offers' %}">View Offers</a></li>
+              <li><a class="dropdown-item" href="{% url 'admin_add_offer' %}">Add Offer</a></li>
+            </ul>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link nav-link-entity" href="{% url 'admin_view_feedback' %}"><i class="bi bi-star me-1"></i> Feedback</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link nav-link-entity" href="{% url 'admin_view_reports' %}"><i class="bi bi-flag me-1"></i> Reports</a>
+          </li>
+        </ul>
+        <a href="{% url 'logout' %}" class="btn btn-outline-danger btn-sm"><i class="bi bi-box-arrow-right me-1"></i> Logout</a>
+      </div>
+    </div>
+  </nav>
+
+  <div class="container mt-3">
+    {% if messages %}
+      {% for message in messages %}
+        <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags|default:'info' }}{% endif %} alert-dismissible fade show shadow-sm border-0" role="alert">
+          {{ message }}
+          <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+      {% endfor %}
+    {% endif %}
+  </div>
+
+  <main class="flex-grow-1 py-4">
+    <div class="container">
+      {% block content %}{% endblock %}
+    </div>
+  </main>
+
+  <footer class="entity-footer text-center">
+    <div class="container">
+      <span>&copy; 2026 Vestigo Admin Console.</span>
+    </div>
+  </footer>
+
+  <script src="{% static 'assets/vendor/bootstrap/js/bootstrap.bundle.min.js' %}"></script>
+  {% block extra_js %}{% endblock %}
+</body>
+
+</html>
