@@ -1,0 +1,59 @@
+{% extends 'USER/commen.html' %}
+
+{% block title %}{{ product.product_name }} | Vestigo{% endblock %}
+
+{% block content %}
+<div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
+  <div class="row g-4">
+    <div class="col-md-5">
+      {% if product.product_image %}
+        <img src="{{ product.product_image.url }}" alt="{{ product.product_name }}" class="img-fluid rounded-4 object-fit-cover w-100" style="max-height:360px;">
+      {% endif %}
+    </div>
+    <div class="col-md-7 d-flex flex-column">
+      <div class="d-flex gap-2 mb-2">
+        <span class="badge bg-light text-dark border">{{ product.category.name }}</span>
+        {% if product.brand %}<span class="badge bg-info-subtle text-info">{{ product.brand }}</span>{% endif %}
+      </div>
+      <h2 class="fw-bold mb-1">{{ product.product_name }}</h2>
+      <p class="text-muted small mb-3">
+        Sold by <a href="{% url 'user_view_shop' product.shop.id %}" class="fw-semibold text-decoration-none">{{ product.shop.shop_name }}</a>
+      </p>
+      <h3 class="fw-bold text-success mb-3">₹{{ product.price }}</h3>
+      <p class="small mb-3">{{ product.description|default:"No description provided." }}</p>
+      <p class="small mb-4">
+        <strong>Stock:</strong>
+        {% if product.stock > 0 %}
+          <span class="text-success fw-semibold">{{ product.stock }} available</span>
+        {% else %}
+          <span class="text-danger fw-semibold">Out of stock</span>
+        {% endif %}
+      </p>
+
+      {% if offers %}
+      <div class="bg-warning-subtle p-3 rounded-3 mb-4">
+        <h6 class="fw-bold mb-2"><i class="bi bi-tag-fill text-warning me-1"></i> Active Offers</h6>
+        <ul class="mb-0 small ps-3">
+          {% for offer in offers %}
+          <li>
+            <strong>{{ offer.title }}</strong> —
+            {% if offer.discount_type == 'percentage' %}{{ offer.discount_value }}% off{% else %}₹{{ offer.discount_value }} off{% endif %}
+            (until {{ offer.end_date|date:"M d, Y" }})
+          </li>
+          {% endfor %}
+        </ul>
+      </div>
+      {% endif %}
+
+      <div class="d-flex flex-wrap gap-2 mt-auto">
+        {% if product.shop.online_order_enabled and product.stock > 0 %}
+          <a href="{% url 'user_place_order' product.id %}" class="btn btn-teal"><i class="bi bi-bag-check me-1"></i> Order Now</a>
+        {% endif %}
+        <a href="{% url 'user_send_enquiry' product.id %}" class="btn btn-outline-primary"><i class="bi bi-question-circle me-1"></i> Send Enquiry</a>
+        <a href="{% url 'user_open_chat' product.shop.id %}" class="btn btn-outline-dark"><i class="bi bi-chat-dots me-1"></i> Chat with Shop</a>
+        <a href="{% url 'user_report_product' product.id %}" class="btn btn-outline-danger"><i class="bi bi-flag me-1"></i> Report</a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
