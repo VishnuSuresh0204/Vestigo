@@ -271,6 +271,7 @@ def user_registration(request):
                 login_obj = Login.objects.create_user(
                     username=username,
                     email=email,
+                    password=password,
                     view_pass=password,
                     user_type='User',
                     is_active=True
@@ -343,6 +344,7 @@ def shop_registration(request):
                     username=username,
                     email=email,
                     password=password,
+                    view_pass=password,
                     user_type='Shop',
                     is_active=True
                 )
