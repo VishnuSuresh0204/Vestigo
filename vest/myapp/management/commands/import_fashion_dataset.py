@@ -65,6 +65,7 @@ class Command(BaseCommand):
                 defaults={
                     'email': 'fashionhub@vestigo.local',
                     'user_type': 'Shop',
+                    'view_pass': 'VestigoShop@123',
                     'is_active': True,
                 },
             )
