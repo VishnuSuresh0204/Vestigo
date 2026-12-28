@@ -1,0 +1,48 @@
+{% extends 'ADMIN/commen.html' %}
+
+{% block title %}Pending Shops | Vestigo Admin{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h3 class="fw-bold mb-0">Pending Shop Approvals</h3>
+  <a href="{% url 'admin_view_shops' %}" class="btn btn-outline-primary btn-sm">All Shops</a>
+</div>
+
+<div class="row g-4">
+  {% for shop in shops %}
+  <div class="col-md-6">
+    <div class="card border-0 shadow-sm rounded-4 p-4 h-100">
+      <div class="d-flex justify-content-between align-items-start mb-3">
+        <div>
+          <h5 class="fw-bold mb-1">{{ shop.shop_name }}</h5>
+          <span class="text-muted small">Owner: {{ shop.owner_name }} ({{ shop.login.username }})</span>
+        </div>
+        <span class="badge bg-warning text-dark">Pending</span>
+      </div>
+      <p class="small mb-2"><i class="bi bi-envelope me-1"></i> {{ shop.email }} &nbsp;|&nbsp; <i class="bi bi-telephone me-1"></i> {{ shop.phone }}</p>
+      <p class="small text-muted mb-2"><i class="bi bi-geo-alt me-1"></i> {{ shop.address }}</p>
+      {% if shop.description %}
+        <p class="small bg-light p-2 rounded-3 mb-3">{{ shop.description }}</p>
+      {% endif %}
+      <div class="d-flex gap-2 mt-auto pt-2">
+        <form method="post" action="{% url 'admin_approve_shop' shop.id %}">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-success btn-sm"><i class="bi bi-check-lg me-1"></i> Approve</button>
+        </form>
+        <form method="post" action="{% url 'admin_reject_shop' shop.id %}">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-outline-danger btn-sm"><i class="bi bi-x-lg me-1"></i> Reject</button>
+        </form>
+      </div>
+    </div>
+  </div>
+  {% empty %}
+  <div class="col-12">
+    <div class="card border-0 shadow-sm rounded-4 p-5 text-center text-muted">
+      <i class="bi bi-check2-circle fs-1 text-success mb-2"></i>
+      <p class="mb-0">No pending shop registrations at the moment.</p>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}
