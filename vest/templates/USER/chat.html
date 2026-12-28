@@ -1,0 +1,48 @@
+{% extends 'USER/commen.html' %}
+
+{% block title %}Chat with {{ chat.shop.shop_name }} | Vestigo{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-8">
+    <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+      <div class="card-header bg-white border-bottom py-3 d-flex justify-content-between align-items-center">
+        <div>
+          <h5 class="fw-bold mb-0">{{ chat.shop.shop_name }}</h5>
+          <small class="text-muted">{{ chat.shop.phone }}</small>
+        </div>
+        <a href="{% url 'user_view_chats' %}" class="btn btn-outline-secondary btn-sm">All Chats</a>
+      </div>
+
+      <div class="card-body bg-light" style="max-height:420px;overflow-y:auto;">
+        {% for msg in messages %}
+          <div class="d-flex mb-3 {% if msg.sender_type == 'user' %}justify-content-end{% else %}justify-content-start{% endif %}">
+            <div class="p-3 rounded-4 shadow-sm {% if msg.sender_type == 'user' %}text-white{% else %}bg-white text-dark{% endif %}" style="max-width:75%;{% if msg.sender_type == 'user' %}background:#0f766e;{% endif %}">
+              {% if msg.message %}<div class="small">{{ msg.message }}</div>{% endif %}
+              {% if msg.attachment %}
+                <div class="mt-2">
+                  <a href="{{ msg.attachment.url }}" target="_blank" class="small {% if msg.sender_type == 'user' %}text-warning{% else %}text-primary{% endif %}">
+                    <i class="bi bi-paperclip me-1"></i> View Attachment
+                  </a>
+                </div>
+              {% endif %}
+              <div class="mt-1 opacity-75" style="font-size:0.7rem;">{{ msg.sent_at|date:"M d, H:i" }}</div>
+            </div>
+          </div>
+        {% empty %}
+          <p class="text-center text-muted my-4 small">No messages yet. Say hello!</p>
+        {% endfor %}
+      </div>
+
+      <div class="card-footer bg-white p-3">
+        <form method="post" enctype="multipart/form-data" class="d-flex flex-wrap gap-2">
+          {% csrf_token %}
+          <input type="text" name="message" class="form-control flex-grow-1" placeholder="Type your message...">
+          <input type="file" name="attachment" class="form-control" style="max-width:210px;">
+          <button type="submit" class="btn btn-teal"><i class="bi bi-send"></i></button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
