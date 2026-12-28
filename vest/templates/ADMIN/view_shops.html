@@ -1,0 +1,81 @@
+{% extends 'ADMIN/commen.html' %}
+
+{% block title %}All Shops | Vestigo Admin{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h3 class="fw-bold mb-0">All Registered Shops</h3>
+  <a href="{% url 'admin_pending_shops' %}" class="btn btn-warning btn-sm fw-semibold text-dark">
+    <i class="bi bi-hourglass-split me-1"></i> View Pending Shops
+  </a>
+</div>
+
+<div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead class="table-light">
+        <tr>
+          <th>Shop</th>
+          <th>Owner</th>
+          <th>Contact</th>
+          <th>Approval</th>
+          <th>Block Status</th>
+          <th>Registered</th>
+          <th class="text-end">Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for shop in shops %}
+        <tr>
+          <td>
+            <div class="d-flex align-items-center gap-2">
+              {% if shop.shop_image %}
+                <img src="{{ shop.shop_image.url }}" alt="{{ shop.shop_name }}" class="rounded-3 object-fit-cover" style="width:42px;height:42px;">
+              {% endif %}
+              <div>
+                <div class="fw-bold">{{ shop.shop_name }}</div>
+                <small class="text-muted">{{ shop.login.username }}</small>
+              </div>
+            </div>
+          </td>
+          <td>{{ shop.owner_name }}</td>
+          <td>
+            <div class="small">{{ shop.email }}</div>
+            <div class="small text-muted">{{ shop.phone }}</div>
+          </td>
+          <td>
+            {% if shop.approval_status == 'approved' %}
+              <span class="badge bg-success">Approved</span>
+            {% elif shop.approval_status == 'rejected' %}
+              <span class="badge bg-danger">Rejected</span>
+            {% else %}
+              <span class="badge bg-warning text-dark">Pending</span>
+            {% endif %}
+          </td>
+          <td>
+            {% if shop.is_blocked %}
+              <span class="badge bg-danger">Blocked</span>
+            {% else %}
+              <span class="badge bg-success-subtle text-success">Active</span>
+            {% endif %}
+          </td>
+          <td class="small text-muted">{{ shop.registered_at|date:"M d, Y" }}</td>
+          <td class="text-end">
+            <form method="post" action="{% url 'admin_toggle_shop_block' shop.id %}" class="d-inline">
+              {% csrf_token %}
+              {% if shop.is_blocked %}
+                <button type="submit" class="btn btn-success btn-sm">Unblock</button>
+              {% else %}
+                <button type="submit" class="btn btn-outline-danger btn-sm">Block</button>
+              {% endif %}
+            </form>
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="7" class="text-center py-4 text-muted">No shops registered yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
