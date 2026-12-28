@@ -1,0 +1,40 @@
+{% extends 'USER/commen.html' %}
+
+{% block title %}Edit Profile | Vestigo{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-8 col-lg-7">
+    <div class="card border-0 shadow-sm rounded-4 p-4">
+      <h4 class="fw-bold mb-3">Edit Profile</h4>
+      <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        <div class="mb-3">
+          <label class="form-label fw-semibold small">Full Name <span class="text-danger">*</span></label>
+          <input type="text" name="name" class="form-control" value="{{ profile.name }}" required>
+        </div>
+        <div class="mb-3">
+          <label class="form-label fw-semibold small">Email <span class="text-danger">*</span></label>
+          <input type="email" name="email" class="form-control" value="{{ profile.email }}" required>
+        </div>
+        <div class="mb-3">
+          <label class="form-label fw-semibold small">Phone</label>
+          <input type="text" name="phone" class="form-control" value="{{ profile.phone }}">
+        </div>
+        <div class="mb-3">
+          <label class="form-label fw-semibold small">Address</label>
+          <textarea name="address" class="form-control" rows="2">{{ profile.address }}</textarea>
+        </div>
+        <div class="mb-4">
+          <label class="form-label fw-semibold small">Profile Image</label>
+          <input type="file" name="profile_image" class="form-control" accept="image/*">
+        </div>
+        <div class="d-flex gap-2">
+          <button type="submit" class="btn btn-teal">Save Changes</button>
+          <a href="{% url 'user_view_profile' %}" class="btn btn-outline-secondary">Cancel</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}
