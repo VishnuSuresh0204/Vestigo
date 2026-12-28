@@ -1,10 +1,24 @@
 {% extends 'SHOP/commen.html' %}
+{% load static %}
 
 {% block title %}Shop Profile | Vestigo{% endblock %}
 
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'assets/vendor/leaflet/leaflet.css' %}" />
+<style>
+  #shopMap {
+    height: 320px;
+    width: 100%;
+    border-radius: 12px;
+    border: 1px solid #cbd5e1;
+    z-index: 1;
+  }
+</style>
+{% endblock %}
+
 {% block content %}
 <div class="row justify-content-center">
-  <div class="col-lg-8">
+  <div class="col-lg-9">
     <div class="card border-0 shadow-sm rounded-4 p-4">
       <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
         <div class="d-flex align-items-center gap-3">
@@ -38,34 +52,55 @@
         </div>
       </div>
 
-      <div class="row g-3">
-        <div class="col-md-6">
-          <div class="bg-light p-3 rounded-3 border h-100">
-            <h6 class="fw-bold mb-1"><i class="bi bi-geo-alt-fill text-danger me-1"></i> Shop GPS Location</h6>
-            <p class="text-muted small mb-2">Save coordinates so nearby customers can find your shop.</p>
-            <button type="button" id="updateShopLocBtn" class="btn btn-outline-primary btn-sm">Update Shop Location</button>
-            <div id="shopLocStatus" class="small mt-2"></div>
+      <div class="bg-light p-3 p-md-4 rounded-4 border mb-3">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+          <div>
+            <h6 class="fw-bold mb-1"><i class="bi bi-geo-alt-fill text-danger me-1"></i> Shop Location Map &amp; Manual Picker</h6>
+            <p class="text-muted small mb-0">Click on the map or drag the pin to set your shop location manually, or use GPS.</p>
+          </div>
+          <button type="button" id="updateShopLocBtn" class="btn btn-outline-primary btn-sm">
+            <i class="bi bi-crosshair me-1"></i> Use Current GPS
+          </button>
+        </div>
+
+        <div id="shopMap" class="mb-3"></div>
+
+        <div class="row g-2 align-items-end">
+          <div class="col-sm-4">
+            <label class="form-label small fw-semibold mb-1">Latitude</label>
+            <input type="number" step="0.000001" id="shopLatInput" class="form-control form-control-sm" value="{{ shop.latitude|default:'' }}" placeholder="e.g. 9.977200">
+          </div>
+          <div class="col-sm-4">
+            <label class="form-label small fw-semibold mb-1">Longitude</label>
+            <input type="number" step="0.000001" id="shopLngInput" class="form-control form-control-sm" value="{{ shop.longitude|default:'' }}" placeholder="e.g. 76.282500">
+          </div>
+          <div class="col-sm-4">
+            <button type="button" id="saveManualShopLocBtn" class="btn btn-warning text-dark fw-semibold btn-sm w-100">
+              <i class="bi bi-check2-circle me-1"></i> Save Selected Location
+            </button>
           </div>
         </div>
-        <div class="col-md-6">
-          <div class="bg-light p-3 rounded-3 border h-100">
-            <h6 class="fw-bold mb-1"><i class="bi bi-bag-check me-1 text-success"></i> Online Ordering</h6>
-            <p class="text-muted small mb-2">
-              Currently:
-              {% if shop.online_order_enabled %}
-                <span class="badge bg-success">Enabled</span>
-              {% else %}
-                <span class="badge bg-secondary">Disabled</span>
-              {% endif %}
-            </p>
-            <form method="post" action="{% url 'shop_toggle_online_order' %}">
-              {% csrf_token %}
-              <button type="submit" class="btn btn-outline-dark btn-sm">
-                {% if shop.online_order_enabled %}Disable Online Orders{% else %}Enable Online Orders{% endif %}
-              </button>
-            </form>
-          </div>
+        <div id="shopLocStatus" class="small mt-2"></div>
+      </div>
+
+      <div class="bg-light p-3 rounded-3 border d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <div>
+          <h6 class="fw-bold mb-1"><i class="bi bi-bag-check me-1 text-success"></i> Online Ordering</h6>
+          <p class="text-muted small mb-0">
+            Currently:
+            {% if shop.online_order_enabled %}
+              <span class="badge bg-success">Enabled</span>
+            {% else %}
+              <span class="badge bg-secondary">Disabled</span>
+            {% endif %}
+          </p>
         </div>
+        <form method="post" action="{% url 'shop_toggle_online_order' %}">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-outline-dark btn-sm">
+            {% if shop.online_order_enabled %}Disable Online Orders{% else %}Enable Online Orders{% endif %}
+          </button>
+        </form>
       </div>
     </div>
   </div>
@@ -73,18 +108,61 @@
 {% endblock %}
 
 {% block extra_js %}
+<script src="{% static 'assets/vendor/leaflet/leaflet.js' %}"></script>
 <script>
-document.getElementById('updateShopLocBtn').addEventListener('click', function() {
+(function() {
+  const defaultLat = {{ shop.latitude|default:"10.0159" }};
+  const defaultLng = {{ shop.longitude|default:"76.3419" }};
+  const hasSaved = {% if shop.latitude and shop.longitude %}true{% else %}false{% endif %};
+
+  const latInput = document.getElementById('shopLatInput');
+  const lngInput = document.getElementById('shopLngInput');
+  const locText = document.getElementById('shopLocText');
   const statusEl = document.getElementById('shopLocStatus');
-  if (!navigator.geolocation) {
-    statusEl.innerHTML = '<span class="text-danger">Geolocation not supported.</span>';
-    return;
+
+  const map = L.map('shopMap').setView([defaultLat, defaultLng], hasSaved ? 14 : 11);
+  const primaryTiles = L.tileLayer('https://mt{s}.google.com/vt/lyrs=m&x={x}&y={y}&z={z}', {
+    maxZoom: 20,
+    subdomains: ['0', '1', '2', '3'],
+    attribution: '&copy; Google Maps'
+  }).addTo(map);
+
+  let fallbackAdded = false;
+  primaryTiles.on('tileerror', function() {
+    if (!fallbackAdded) {
+      fallbackAdded = true;
+      L.tileLayer('https://tile.openstreetmap.de/{z}/{x}/{y}.png', {
+        maxZoom: 18,
+        attribution: '&copy; OpenStreetMap contributors'
+      }).addTo(map);
+    }
+  });
+
+  const marker = L.marker([defaultLat, defaultLng], { draggable: true }).addTo(map);
+  if (hasSaved) {
+    marker.bindPopup('{{ shop.shop_name|escapejs }}').openPopup();
   }
-  statusEl.innerHTML = '<span class="text-muted">Detecting location...</span>';
-  navigator.geolocation.getCurrentPosition(function(pos) {
+
+  function setInputs(lat, lng) {
+    latInput.value = Number(lat).toFixed(6);
+    lngInput.value = Number(lng).toFixed(6);
+  }
+
+  marker.on('dragend', function(e) {
+    const pos = e.target.getLatLng();
+    setInputs(pos.lat, pos.lng);
+  });
+
+  map.on('click', function(e) {
+    marker.setLatLng(e.latlng);
+    setInputs(e.latlng.lat, e.latlng.lng);
+  });
+
+  function saveCoordinates(lat, lng) {
+    statusEl.innerHTML = '<span class="text-muted">Saving location...</span>';
     const formData = new FormData();
-    formData.append('latitude', pos.coords.latitude.toFixed(6));
-    formData.append('longitude', pos.coords.longitude.toFixed(6));
+    formData.append('latitude', Number(lat).toFixed(6));
+    formData.append('longitude', Number(lng).toFixed(6));
     fetch("{% url 'shop_update_location' %}", {
       method: 'POST',
       headers: {'X-CSRFToken': '{{ csrf_token }}'},
@@ -93,15 +171,44 @@ document.getElementById('updateShopLocBtn').addEventListener('click', function()
     .then(r => r.json())
     .then(data => {
       if (data.status === 'success') {
-        document.getElementById('shopLocText').textContent = pos.coords.latitude.toFixed(6) + ', ' + pos.coords.longitude.toFixed(6);
+        const latStr = Number(lat).toFixed(6);
+        const lngStr = Number(lng).toFixed(6);
+        locText.textContent = latStr + ', ' + lngStr;
+        marker.setLatLng([lat, lng]);
+        map.setView([lat, lng], 14);
         statusEl.innerHTML = '<span class="text-success fw-semibold">' + data.message + '</span>';
       } else {
         statusEl.innerHTML = '<span class="text-danger">' + (data.message || 'Failed to save.') + '</span>';
       }
+    })
+    .catch(() => {
+      statusEl.innerHTML = '<span class="text-danger">Network error while saving location.</span>';
     });
-  }, function() {
-    statusEl.innerHTML = '<span class="text-danger">Unable to retrieve location.</span>';
+  }
+
+  document.getElementById('saveManualShopLocBtn').addEventListener('click', function() {
+    const lat = parseFloat(latInput.value);
+    const lng = parseFloat(lngInput.value);
+    if (isNaN(lat) || isNaN(lng)) {
+      statusEl.innerHTML = '<span class="text-danger">Please select a point on the map or enter valid coordinates.</span>';
+      return;
+    }
+    saveCoordinates(lat, lng);
   });
-});
+
+  document.getElementById('updateShopLocBtn').addEventListener('click', function() {
+    if (!navigator.geolocation) {
+      statusEl.innerHTML = '<span class="text-danger">Geolocation not supported.</span>';
+      return;
+    }
+    statusEl.innerHTML = '<span class="text-muted">Detecting GPS location...</span>';
+    navigator.geolocation.getCurrentPosition(function(pos) {
+      setInputs(pos.coords.latitude, pos.coords.longitude);
+      saveCoordinates(pos.coords.latitude, pos.coords.longitude);
+    }, function() {
+      statusEl.innerHTML = '<span class="text-danger">Unable to retrieve GPS location.</span>';
+    });
+  });
+})();
 </script>
 {% endblock %}
