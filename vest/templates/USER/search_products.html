@@ -1,0 +1,49 @@
+{% extends 'USER/commen.html' %}
+
+{% block title %}Search Products | Vestigo{% endblock %}
+
+{% block content %}
+<h3 class="fw-bold mb-3">Search Products</h3>
+
+<form method="get" action="{% url 'user_search_products' %}" class="card border-0 shadow-sm rounded-4 p-3 mb-4">
+  <div class="row g-2">
+    <div class="col-md-6">
+      <input type="text" name="search" class="form-control" value="{{ search }}" placeholder="Search by name, brand, description, or category...">
+    </div>
+    <div class="col-md-4">
+      <select name="category" class="form-select">
+        <option value="">All Categories</option>
+        {% for cat in categories %}
+          <option value="{{ cat.id }}" {% if selected_category == cat.id|stringformat:"s" %}selected{% endif %}>{{ cat.name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-2">
+      <button type="submit" class="btn btn-teal w-100"><i class="bi bi-search me-1"></i> Search</button>
+    </div>
+  </div>
+</form>
+
+<div class="row g-4">
+  {% for product in products %}
+  <div class="col-sm-6 col-md-4 col-lg-3">
+    <div class="card border-0 shadow-sm rounded-4 h-100 overflow-hidden">
+      {% if product.product_image %}
+        <img src="{{ product.product_image.url }}" alt="{{ product.product_name }}" class="card-img-top object-fit-cover" style="height:180px;">
+      {% endif %}
+      <div class="card-body d-flex flex-column">
+        <span class="badge bg-light text-dark border align-self-start mb-1">{{ product.category.name }}</span>
+        <h6 class="fw-bold mb-1">{{ product.product_name }}</h6>
+        <small class="text-muted mb-2">{{ product.shop.shop_name }}</small>
+        <div class="fw-bold text-success mb-3">₹{{ product.price }}</div>
+        <a href="{% url 'user_view_product' product.id %}" class="btn btn-teal btn-sm mt-auto">View Details</a>
+      </div>
+    </div>
+  </div>
+  {% empty %}
+  <div class="col-12">
+    <div class="card border-0 shadow-sm rounded-4 p-5 text-center text-muted">No matching products found.</div>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}
