@@ -1,0 +1,22 @@
+{% extends 'USER/commen.html' %}
+
+{% block title %}Image Product Search | Vestigo{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-7 col-lg-6">
+    <div class="card border-0 shadow-sm rounded-4 p-4 text-center">
+      <div class="user-brand-icon mx-auto mb-3" style="width:56px;height:56px;font-size:1.5rem;"><i class="bi bi-camera"></i></div>
+      <h3 class="fw-bold mb-1">Visual Product Search</h3>
+      <p class="text-muted small mb-4">Upload a photo of a product to find visually similar items in local shops.</p>
+      <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        <div class="mb-4">
+          <input type="file" name="product_image" class="form-control" accept="image/*" required>
+        </div>
+        <button type="submit" class="btn btn-teal w-100 py-2"><i class="bi bi-search me-1"></i> Find Similar Products</button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}
