@@ -1,0 +1,35 @@
+{% extends 'SHOP/commen.html' %}
+
+{% block title %}Customer Enquiries | Vestigo Shop{% endblock %}
+
+{% block content %}
+<h3 class="fw-bold mb-4">Customer Enquiries</h3>
+
+<div class="row g-3">
+  {% for eq in enquiries %}
+  <div class="col-12">
+    <div class="card border-0 shadow-sm rounded-4 p-4">
+      <div class="d-flex justify-content-between align-items-start mb-2">
+        <div>
+          <h5 class="fw-bold mb-1">{{ eq.subject }}</h5>
+          <small class="text-muted">From: {{ eq.user.name }}{% if eq.product %} &bull; Product: {{ eq.product.product_name }}{% endif %}</small>
+        </div>
+        <span class="badge bg-{% if eq.status == 'replied' %}success{% else %}warning text-dark{% endif %}">{{ eq.status|title }}</span>
+      </div>
+      <p class="small mb-3">{{ eq.message }}</p>
+      {% if eq.reply %}
+        <div class="bg-light p-3 rounded-3 border-start border-4 border-success small mb-2">
+          <strong>Your Reply:</strong> {{ eq.reply }}
+        </div>
+      {% else %}
+        <a href="{% url 'shop_reply_enquiry' eq.id %}" class="btn btn-warning text-dark fw-semibold btn-sm align-self-start">Reply</a>
+      {% endif %}
+    </div>
+  </div>
+  {% empty %}
+  <div class="col-12">
+    <div class="card border-0 shadow-sm rounded-4 p-5 text-center text-muted">No enquiries received yet.</div>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}
