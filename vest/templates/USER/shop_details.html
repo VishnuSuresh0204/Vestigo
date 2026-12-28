@@ -1,6 +1,22 @@
 {% extends 'USER/commen.html' %}
+{% load static %}
 
 {% block title %}{{ shop.shop_name }} | Vestigo{% endblock %}
+
+{% block extra_css %}
+{% if shop.latitude and shop.longitude %}
+<link rel="stylesheet" href="{% static 'assets/vendor/leaflet/leaflet.css' %}" />
+<style>
+  #shopDetailsMap {
+    height: 240px;
+    width: 100%;
+    border-radius: 12px;
+    border: 1px solid #cbd5e1;
+    z-index: 1;
+  }
+</style>
+{% endif %}
+{% endblock %}
 
 {% block content %}
 <div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
@@ -53,4 +69,40 @@
   <div class="col-12 text-muted">No products currently available in this shop.</div>
   {% endfor %}
 </div>
+
+{% if shop.latitude and shop.longitude %}
+<div class="card border-0 shadow-sm rounded-4 p-4 mt-4">
+  <h5 class="fw-bold mb-3"><i class="bi bi-geo-alt-fill text-danger me-1"></i> Shop Location on Map</h5>
+  <div id="shopDetailsMap"></div>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block extra_js %}
+{% if shop.latitude and shop.longitude %}
+<script src="{% static 'assets/vendor/leaflet/leaflet.js' %}"></script>
+<script>
+(function() {
+  const lat = {{ shop.latitude }};
+  const lng = {{ shop.longitude }};
+  const map = L.map('shopDetailsMap').setView([lat, lng], 14);
+  const primaryTiles = L.tileLayer('https://mt{s}.google.com/vt/lyrs=m&x={x}&y={y}&z={z}', {
+    maxZoom: 20,
+    subdomains: ['0', '1', '2', '3'],
+    attribution: '&copy; Google Maps'
+  }).addTo(map);
+  let fallbackAdded = false;
+  primaryTiles.on('tileerror', function() {
+    if (!fallbackAdded) {
+      fallbackAdded = true;
+      L.tileLayer('https://tile.openstreetmap.de/{z}/{x}/{y}.png', {
+        maxZoom: 18,
+        attribution: '&copy; OpenStreetMap contributors'
+      }).addTo(map);
+    }
+  });
+  L.marker([lat, lng]).addTo(map).bindPopup('{{ shop.shop_name|escapejs }}').openPopup();
+})();
+</script>
+{% endif %}
 {% endblock %}
