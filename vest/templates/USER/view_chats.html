@@ -1,0 +1,23 @@
+{% extends 'USER/commen.html' %}
+
+{% block title %}My Chats | Vestigo{% endblock %}
+
+{% block content %}
+<h3 class="fw-bold mb-4">Conversations with Shops</h3>
+
+<div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+  <div class="list-group list-group-flush">
+    {% for c in chats %}
+    <a href="{% url 'user_chat' c.id %}" class="list-group-item list-group-item-action p-3 d-flex justify-content-between align-items-center">
+      <div>
+        <h6 class="fw-bold mb-0">{{ c.shop.shop_name }}</h6>
+        <small class="text-muted">Updated {{ c.updated_at|date:"M d, Y H:i" }}</small>
+      </div>
+      <span class="btn btn-outline-primary btn-sm">Open Chat</span>
+    </a>
+    {% empty %}
+    <div class="p-5 text-center text-muted">No active chats yet. Visit a shop to start chatting.</div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}
