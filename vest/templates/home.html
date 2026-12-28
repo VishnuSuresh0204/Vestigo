@@ -1,0 +1,195 @@
+{% extends 'commen.html' %}
+{% load static %}
+
+{% block title %}Vestigo | Discover Nearby Shops &amp; Products Instantly{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="py-5" style="background: linear-gradient(135deg, #0f172a 0%, #134e4a 55%, #0f766e 100%); color: #ffffff;">
+  <div class="container py-4">
+    <div class="row align-items-center g-5">
+      <div class="col-lg-7">
+        <span class="badge bg-warning text-dark px-3 py-2 rounded-pill mb-3 fw-semibold">
+          <i class="bi bi-geo-alt-fill me-1"></i> Smart Local Shopping &amp; Visual Search
+        </span>
+        <h1 class="display-5 fw-bold mb-3">Discover Nearby Shops, Search by Image &amp; Order Locally</h1>
+        <p class="lead text-light opacity-75 mb-4">
+          Find products in stores right around you, upload a photo to match similar items, chat directly with shop owners, and place orders with real-time stock tracking.
+        </p>
+        <div class="d-flex flex-wrap gap-3">
+          {% if request.session.username %}
+            {% if request.session.usertype == 'Admin' %}
+              <a href="{% url 'admin_home' %}" class="btn btn-warning btn-lg px-4 fw-semibold text-dark">
+                <i class="bi bi-shield-lock me-2"></i> Go to Admin Dashboard
+              </a>
+            {% elif request.session.usertype == 'Shop' %}
+              <a href="{% url 'shop_home' %}" class="btn btn-warning btn-lg px-4 fw-semibold text-dark">
+                <i class="bi bi-shop me-2"></i> Go to Shop Dashboard
+              </a>
+            {% else %}
+              <a href="{% url 'user_home' %}" class="btn btn-warning btn-lg px-4 fw-semibold text-dark">
+                <i class="bi bi-bag-heart me-2"></i> Go to Customer Dashboard
+              </a>
+            {% endif %}
+          {% else %}
+            <a href="{% url 'user_registration' %}" class="btn btn-warning btn-lg px-4 fw-semibold text-dark">
+              <i class="bi bi-person-plus me-2"></i> Register as Customer
+            </a>
+            <a href="{% url 'shop_registration' %}" class="btn btn-outline-light btn-lg px-4">
+              <i class="bi bi-shop-window me-2"></i> Register Your Shop
+            </a>
+            <a href="{% url 'login' %}" class="btn btn-light btn-lg px-4 text-dark fw-semibold">
+              <i class="bi bi-box-arrow-in-right me-2"></i> Sign In
+            </a>
+          {% endif %}
+        </div>
+      </div>
+      <div class="col-lg-5">
+        <div class="card border-0 shadow-lg rounded-4 p-4 text-dark bg-white">
+          <div class="d-flex align-items-center gap-3 mb-3">
+            <div class="vg-brand-icon"><i class="bi bi-shop-window"></i></div>
+            <div>
+              <h5 class="fw-bold mb-0">Vestigo Marketplace</h5>
+              <small class="text-muted">Connected Local Commerce Ecosystem</small>
+            </div>
+          </div>
+          <ul class="list-group list-group-flush small">
+            <li class="list-group-item px-0 d-flex justify-content-between align-items-center">
+              <span><i class="bi bi-check-circle-fill text-success me-2"></i> GPS-Based Nearby Shop Discovery</span>
+              <span class="badge bg-success-subtle text-success">25 km Radius</span>
+            </li>
+            <li class="list-group-item px-0 d-flex justify-content-between align-items-center">
+              <span><i class="bi bi-check-circle-fill text-success me-2"></i> Visual Image Product Matching</span>
+              <span class="badge bg-info-subtle text-info">Smart Search</span>
+            </li>
+            <li class="list-group-item px-0 d-flex justify-content-between align-items-center">
+              <span><i class="bi bi-check-circle-fill text-success me-2"></i> Direct Enquiries &amp; Live Chat</span>
+              <span class="badge bg-warning-subtle text-warning">Instant</span>
+            </li>
+            <li class="list-group-item px-0 d-flex justify-content-between align-items-center border-0">
+              <span><i class="bi bi-check-circle-fill text-success me-2"></i> Verified Shops &amp; Exclusive Offers</span>
+              <span class="badge bg-primary-subtle text-primary">Trusted</span>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Active Categories Section -->
+{% if categories %}
+<section id="categories" class="py-5 bg-white border-bottom">
+  <div class="container">
+    <div class="text-center mb-4">
+      <h2 class="fw-bold">Browse Product Categories</h2>
+      <p class="text-muted">Explore active categories available across verified local stores.</p>
+    </div>
+    <div class="row g-3 justify-content-center">
+      {% for cat in categories %}
+        <div class="col-6 col-md-4 col-lg-3">
+          <div class="card border-0 shadow-sm rounded-4 h-100 text-center p-3 bg-light">
+            {% if cat.image %}
+              <img src="{{ cat.image.url }}" alt="{{ cat.name }}" class="rounded-3 mx-auto mb-2 object-fit-cover" style="width: 72px; height: 72px;">
+            {% else %}
+              <div class="vg-brand-icon mx-auto mb-2" style="width: 56px; height: 56px;"><i class="bi bi-tags"></i></div>
+            {% endif %}
+            <h6 class="fw-bold mb-1">{{ cat.name }}</h6>
+            {% if cat.description %}
+              <p class="text-muted small mb-0 text-truncate">{{ cat.description }}</p>
+            {% endif %}
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<!-- Features Section -->
+<section id="features" class="py-5">
+  <div class="container">
+    <div class="text-center mb-5">
+      <h2 class="fw-bold">Everything You Need for Local Commerce</h2>
+      <p class="text-muted">Built for customers, local shopkeepers, and platform administrators.</p>
+    </div>
+    <div class="row g-4">
+      <div class="col-md-4">
+        <div class="card border-0 shadow-sm rounded-4 p-4 h-100 bg-white">
+          <div class="vg-brand-icon mb-3"><i class="bi bi-geo-alt"></i></div>
+          <h5 class="fw-bold">Nearby Shops &amp; Live Stock</h5>
+          <p class="text-muted small mb-0">Pin your GPS location to discover approved shops nearby, browse available stock, and view active offers.</p>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="card border-0 shadow-sm rounded-4 p-4 h-100 bg-white">
+          <div class="vg-brand-icon mb-3"><i class="bi bi-camera"></i></div>
+          <h5 class="fw-bold">Image &amp; Keyword Search</h5>
+          <p class="text-muted small mb-0">Search products by name, brand, or category—or upload a product photo to find visually similar items.</p>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="card border-0 shadow-sm rounded-4 p-4 h-100 bg-white">
+          <div class="vg-brand-icon mb-3"><i class="bi bi-chat-dots"></i></div>
+          <h5 class="fw-bold">Chat, Enquiries &amp; Orders</h5>
+          <p class="text-muted small mb-0">Send product enquiries, chat with shop owners in real time, and place online orders with status tracking.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Workflow Section -->
+<section id="workflow" class="py-5 bg-white border-top">
+  <div class="container">
+    <div class="text-center mb-4">
+      <h2 class="fw-bold">How Vestigo Works</h2>
+      <p class="text-muted">A simple workflow connecting local shoppers and store owners.</p>
+    </div>
+    <div class="row g-3">
+      <div class="col-md-4 col-lg-2">
+        <div class="p-3 bg-light rounded-3 border h-100 text-center">
+          <span class="badge rounded-pill mb-2" style="background: var(--vg-primary);">Step 1</span>
+          <h6 class="fw-bold small">Register Account</h6>
+          <p class="text-muted mb-0" style="font-size: 0.8rem;">Sign up as a customer or register your shop.</p>
+        </div>
+      </div>
+      <div class="col-md-4 col-lg-2">
+        <div class="p-3 bg-light rounded-3 border h-100 text-center">
+          <span class="badge rounded-pill mb-2" style="background: var(--vg-primary);">Step 2</span>
+          <h6 class="fw-bold small">Pin GPS Location</h6>
+          <p class="text-muted mb-0" style="font-size: 0.8rem;">Share coordinates to unlock nearby discovery.</p>
+        </div>
+      </div>
+      <div class="col-md-4 col-lg-2">
+        <div class="p-3 bg-light rounded-3 border h-100 text-center">
+          <span class="badge rounded-pill mb-2" style="background: var(--vg-primary);">Step 3</span>
+          <h6 class="fw-bold small">Search Products</h6>
+          <p class="text-muted mb-0" style="font-size: 0.8rem;">Filter by keyword, category, or photo match.</p>
+        </div>
+      </div>
+      <div class="col-md-4 col-lg-2">
+        <div class="p-3 bg-light rounded-3 border h-100 text-center">
+          <span class="badge rounded-pill mb-2" style="background: var(--vg-primary);">Step 4</span>
+          <h6 class="fw-bold small">Enquire &amp; Chat</h6>
+          <p class="text-muted mb-0" style="font-size: 0.8rem;">Message shops directly for details or stock.</p>
+        </div>
+      </div>
+      <div class="col-md-4 col-lg-2">
+        <div class="p-3 bg-light rounded-3 border h-100 text-center">
+          <span class="badge rounded-pill mb-2" style="background: var(--vg-primary);">Step 5</span>
+          <h6 class="fw-bold small">Place Order</h6>
+          <p class="text-muted mb-0" style="font-size: 0.8rem;">Order online with COD or online payment.</p>
+        </div>
+      </div>
+      <div class="col-md-4 col-lg-2">
+        <div class="p-3 bg-light rounded-3 border h-100 text-center">
+          <span class="badge bg-warning text-dark rounded-pill mb-2">Step 6</span>
+          <h6 class="fw-bold small">Track &amp; Review</h6>
+          <p class="text-muted mb-0" style="font-size: 0.8rem;">Follow delivery status and rate shops.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
