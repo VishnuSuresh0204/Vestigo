@@ -137,6 +137,8 @@ def search_similar_products(uploaded_image, top_k=8, min_similarity=0.52):
     if not matches:
         return []
 
-    cutoff = max(min_similarity, matches[0]['similarity'] - 0.20)
+    cutoff = max(min_similarity, min(0.62, matches[0]['similarity'] - 0.12))
     filtered = [m for m in matches if m['similarity'] >= cutoff]
-    return filtered[:top_k] if filtered else matches[:min(3, len(matches))]
+    if filtered:
+        return filtered[:top_k]
+    return [m for m in matches[:3] if m['similarity'] >= 0.42]
