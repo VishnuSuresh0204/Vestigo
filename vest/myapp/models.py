@@ -45,6 +45,7 @@ class UserRegistration(models.Model):
 # ==========================================
 
 class ShopRegistration(models.Model):
+
     login = models.OneToOneField(Login, on_delete=models.CASCADE, related_name='shop_profile')
     shop_name = models.CharField(max_length=150)
     owner_name = models.CharField(max_length=100)
@@ -55,7 +56,7 @@ class ShopRegistration(models.Model):
     shop_image = models.ImageField(upload_to='shop_images/', blank=True, null=True)
     latitude = models.DecimalField(max_digits=10, decimal_places=7, null=True, blank=True)
     longitude = models.DecimalField(max_digits=10, decimal_places=7, null=True, blank=True)
-    approval_status = models.CharField(max_length=20,  default='pending')
+    approval_status = models.CharField(max_length=20, default='pending')
     is_blocked = models.BooleanField(default=False)
     online_order_enabled = models.BooleanField(default=False)
     registered_at = models.DateTimeField(auto_now_add=True)
@@ -114,7 +115,7 @@ class Offer(models.Model):
     category = models.ForeignKey(Category, on_delete=models.CASCADE, related_name='offers', null=True, blank=True)
     product = models.ForeignKey(Product, on_delete=models.CASCADE, related_name='offers', null=True, blank=True)
     shop = models.ForeignKey(ShopRegistration, on_delete=models.CASCADE, related_name='offers', null=True, blank=True)
-    discount_type = models.CharField(max_length=20, )
+    discount_type = models.CharField(max_length=20)
     discount_value = models.DecimalField(max_digits=10, decimal_places=2, validators=[MinValueValidator(0)])
     start_date = models.DateTimeField()
     end_date = models.DateTimeField()
@@ -130,13 +131,14 @@ class Offer(models.Model):
 # ==========================================
 
 class Enquiry(models.Model):
+
     user = models.ForeignKey(UserRegistration, on_delete=models.CASCADE, related_name='enquiries')
     shop = models.ForeignKey(ShopRegistration, on_delete=models.CASCADE, related_name='enquiries')
     product = models.ForeignKey(Product, on_delete=models.SET_NULL, null=True, blank=True, related_name='enquiries')
     subject = models.CharField(max_length=200)
     message = models.TextField()
     reply = models.TextField(blank=True)
-    status = models.CharField(max_length=20,  default='pending')
+    status = models.CharField(max_length=20, default='pending')
     created_at = models.DateTimeField(auto_now_add=True)
     replied_at = models.DateTimeField(null=True, blank=True)
 
@@ -167,8 +169,9 @@ class Chat(models.Model):
 # ==========================================
 
 class Message(models.Model):
+
     chat = models.ForeignKey(Chat, on_delete=models.CASCADE, related_name='messages')
-    sender_type = models.CharField(max_length=10, )
+    sender_type = models.CharField(max_length=10)
     message = models.TextField()
     attachment = models.FileField(upload_to='chat_attachments/', blank=True, null=True)
     is_read = models.BooleanField(default=False)
@@ -179,6 +182,7 @@ class Message(models.Model):
 
     def __str__(self):
         return f'{self.sender_type} - {self.chat_id}'
+
 
 # ==========================================
 # ORDER
@@ -263,7 +267,7 @@ class Report(models.Model):
     user = models.ForeignKey(UserRegistration, on_delete=models.CASCADE, related_name='reports')
     shop = models.ForeignKey(ShopRegistration, on_delete=models.CASCADE, related_name='reports', null=True, blank=True)
     product = models.ForeignKey(Product, on_delete=models.CASCADE, related_name='reports', null=True, blank=True)
-    report_type = models.CharField(max_length=20, )
+    report_type = models.CharField(max_length=20)
     subject = models.CharField(max_length=200)
     description = models.TextField()
     status = models.CharField(max_length=20, default='pending')
