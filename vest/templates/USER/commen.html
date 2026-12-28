@@ -1,0 +1,174 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Customer Portal | Vestigo{% endblock %}</title>
+  <link href="{% static 'assets/img/favicon.png' %}" rel="icon">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="{% static 'assets/vendor/bootstrap/css/bootstrap.min.css' %}" rel="stylesheet">
+  <link href="{% static 'assets/vendor/bootstrap-icons/bootstrap-icons.css' %}" rel="stylesheet">
+  <style>
+    :root {
+      --vg-user-primary: #0f766e;
+      --vg-user-light: #14b8a6;
+      --vg-surface: #f8fafc;
+      --vg-border: #e2e8f0;
+    }
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: var(--vg-surface);
+      color: #1e293b;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    .user-top-bar {
+      background: #0f172a;
+      color: #94a3b8;
+      font-size: 0.82rem;
+      padding: 6px 0;
+    }
+    .user-navbar {
+      background: #ffffff;
+      border-bottom: 2px solid var(--vg-user-primary);
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+      padding: 10px 0;
+    }
+    .user-brand-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #0f766e 0%, #14b8a6 100%);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.2rem;
+    }
+    .nav-link-entity {
+      font-weight: 500;
+      font-size: 0.9rem;
+      color: #334155 !important;
+      padding: 8px 12px !important;
+      border-radius: 8px;
+      transition: all 0.2s;
+    }
+    .nav-link-entity:hover, .nav-link-entity.active {
+      color: #0f766e !important;
+      background: #f0fdfa;
+      font-weight: 600;
+    }
+    .btn-teal {
+      background: #0f766e;
+      color: #fff;
+      border: none;
+    }
+    .btn-teal:hover {
+      background: #115e59;
+      color: #fff;
+    }
+    .entity-footer {
+      margin-top: auto;
+      background: #0f172a;
+      color: #94a3b8;
+      padding: 18px 0;
+      font-size: 0.85rem;
+    }
+  </style>
+  {% block extra_css %}{% endblock %}
+</head>
+
+<body>
+  <div class="user-top-bar">
+    <div class="container d-flex justify-content-between align-items-center">
+      <span><i class="bi bi-bag-heart-fill text-warning me-1"></i> Vestigo Customer Portal</span>
+      <div class="d-flex align-items-center gap-3">
+        <span><i class="bi bi-person-circle me-1"></i> {{ request.session.username }} <span class="badge bg-success">User</span></span>
+        <a href="{% url 'user_view_notifications' %}" class="text-info text-decoration-none"><i class="bi bi-bell me-1"></i> Notifications</a>
+        <a href="{% url 'logout' %}" class="text-danger text-decoration-none fw-semibold"><i class="bi bi-box-arrow-right me-1"></i> Logout</a>
+      </div>
+    </div>
+  </div>
+
+  <nav class="navbar navbar-expand-lg user-navbar sticky-top">
+    <div class="container">
+      <a class="navbar-brand d-flex align-items-center gap-2" href="{% url 'user_home' %}">
+        <div class="user-brand-icon"><i class="bi bi-bag-check-fill"></i></div>
+        <div>
+          <span class="fw-bold d-block lh-1 text-dark">Vestigo</span>
+          <small class="text-muted" style="font-size: 0.72rem;">Customer Space</small>
+        </div>
+      </a>
+
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#userNav">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+
+      <div class="collapse navbar-collapse" id="userNav">
+        <ul class="navbar-nav me-auto ms-lg-3 gap-1">
+          <li class="nav-item">
+            <a class="nav-link nav-link-entity" href="{% url 'user_home' %}"><i class="bi bi-house-door me-1"></i> Home</a>
+          </li>
+          <li class="nav-item dropdown">
+            <a class="nav-link nav-link-entity dropdown-toggle" href="#" data-bs-toggle="dropdown"><i class="bi bi-box-seam me-1"></i> Products</a>
+            <ul class="dropdown-menu shadow-sm border-0">
+              <li><a class="dropdown-item" href="{% url 'user_view_products' %}">All Products</a></li>
+              <li><a class="dropdown-item" href="{% url 'user_search_products' %}">Search Products</a></li>
+              <li><a class="dropdown-item" href="{% url 'user_image_search' %}">Image Search</a></li>
+            </ul>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link nav-link-entity" href="{% url 'user_nearby_shops' %}"><i class="bi bi-geo-alt me-1"></i> Nearby Shops</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link nav-link-entity" href="{% url 'user_order_history' %}"><i class="bi bi-receipt me-1"></i> Orders</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link nav-link-entity" href="{% url 'user_view_enquiries' %}"><i class="bi bi-question-circle me-1"></i> Enquiries</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link nav-link-entity" href="{% url 'user_view_chats' %}"><i class="bi bi-chat-dots me-1"></i> Chats</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link nav-link-entity" href="{% url 'user_view_reports' %}"><i class="bi bi-flag me-1"></i> Reports</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link nav-link-entity" href="{% url 'user_view_profile' %}"><i class="bi bi-person me-1"></i> Profile</a>
+          </li>
+        </ul>
+        <a href="{% url 'logout' %}" class="btn btn-outline-danger btn-sm"><i class="bi bi-box-arrow-right me-1"></i> Logout</a>
+      </div>
+    </div>
+  </nav>
+
+  <div class="container mt-3">
+    {% if messages %}
+      {% for message in messages %}
+        <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags|default:'info' }}{% endif %} alert-dismissible fade show shadow-sm border-0" role="alert">
+          {{ message }}
+          <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+      {% endfor %}
+    {% endif %}
+  </div>
+
+  <main class="flex-grow-1 py-4">
+    <div class="container">
+      {% block content %}{% endblock %}
+    </div>
+  </main>
+
+  <footer class="entity-footer text-center">
+    <div class="container">
+      <span>&copy; 2026 Vestigo Customer Portal.</span>
+    </div>
+  </footer>
+
+  <script src="{% static 'assets/vendor/bootstrap/js/bootstrap.bundle.min.js' %}"></script>
+  {% block extra_js %}{% endblock %}
+</body>
+
+</html>
