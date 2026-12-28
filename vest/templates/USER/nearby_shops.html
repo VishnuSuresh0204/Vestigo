@@ -1,0 +1,45 @@
+{% extends 'USER/commen.html' %}
+
+{% block title %}Nearby Shops | Vestigo{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <h3 class="fw-bold mb-1">Nearby Shops (Within 25 km)</h3>
+    <p class="text-muted small mb-0">Sorted by distance from your saved GPS location.</p>
+  </div>
+  <a href="{% url 'user_view_profile' %}" class="btn btn-outline-primary btn-sm"><i class="bi bi-geo-alt me-1"></i> Update Location</a>
+</div>
+
+<div class="row g-4">
+  {% for shop in shops %}
+  <div class="col-md-6 col-lg-4">
+    <div class="card border-0 shadow-sm rounded-4 h-100 overflow-hidden">
+      {% if shop.shop_image %}
+        <img src="{{ shop.shop_image.url }}" alt="{{ shop.shop_name }}" class="card-img-top object-fit-cover" style="height:170px;">
+      {% endif %}
+      <div class="card-body d-flex flex-column">
+        <div class="d-flex justify-content-between align-items-start mb-2">
+          <h5 class="fw-bold mb-0">{{ shop.shop_name }}</h5>
+          <span class="badge bg-success-subtle text-success">{{ shop.distance }} km</span>
+        </div>
+        <p class="small text-muted mb-2"><i class="bi bi-geo-alt me-1"></i> {{ shop.address }}</p>
+        {% if shop.description %}
+          <p class="small text-secondary mb-3">{{ shop.description|truncatechars:90 }}</p>
+        {% endif %}
+        <div class="mt-auto">
+          <a href="{% url 'user_view_shop' shop.id %}" class="btn btn-teal btn-sm w-100">Visit Shop &amp; Products</a>
+        </div>
+      </div>
+    </div>
+  </div>
+  {% empty %}
+  <div class="col-12">
+    <div class="card border-0 shadow-sm rounded-4 p-5 text-center text-muted">
+      <i class="bi bi-shop fs-1 mb-2"></i>
+      <p class="mb-0">No approved shops found within 25 km of your location.</p>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}
