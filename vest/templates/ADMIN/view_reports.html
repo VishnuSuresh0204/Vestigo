@@ -1,0 +1,48 @@
+{% extends 'ADMIN/commen.html' %}
+
+{% block title %}User Reports | Vestigo Admin{% endblock %}
+
+{% block content %}
+<h3 class="fw-bold mb-4">User Reports</h3>
+
+<div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead class="table-light">
+        <tr>
+          <th>Subject</th>
+          <th>Type</th>
+          <th>Reporter</th>
+          <th>Target</th>
+          <th>Status</th>
+          <th>Date</th>
+          <th class="text-end">Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in reports %}
+        <tr>
+          <td class="fw-semibold">{{ r.subject }}</td>
+          <td><span class="badge bg-secondary-subtle text-dark text-uppercase">{{ r.report_type }}</span></td>
+          <td class="small">{{ r.user.name }}</td>
+          <td class="small">
+            {% if r.product %}{{ r.product.product_name }} ({{ r.shop.shop_name }}){% elif r.shop %}{{ r.shop.shop_name }}{% else %}-{% endif %}
+          </td>
+          <td>
+            <span class="badge bg-{% if r.status == 'resolved' %}success{% elif r.status == 'rejected' %}danger{% elif r.status == 'reviewing' %}info{% else %}warning text-dark{% endif %}">
+              {{ r.status|title }}
+            </span>
+          </td>
+          <td class="small text-muted">{{ r.created_at|date:"M d, Y" }}</td>
+          <td class="text-end">
+            <a href="{% url 'admin_update_report' r.id %}" class="btn btn-outline-primary btn-sm">Update</a>
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="7" class="text-center py-4 text-muted">No reports found.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
