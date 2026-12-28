@@ -1,0 +1,26 @@
+{% extends 'SHOP/commen.html' %}
+
+{% block title %}Reply to Enquiry | Vestigo Shop{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-8 col-lg-6">
+    <div class="card border-0 shadow-sm rounded-4 p-4">
+      <h4 class="fw-bold mb-1">{{ enquiry.subject }}</h4>
+      <p class="text-muted small mb-3">From: {{ enquiry.user.name }}{% if enquiry.product %} &bull; {{ enquiry.product.product_name }}{% endif %}</p>
+      <div class="bg-light p-3 rounded-3 mb-4 small">{{ enquiry.message }}</div>
+      <form method="post">
+        {% csrf_token %}
+        <div class="mb-4">
+          <label class="form-label fw-semibold small">Your Reply <span class="text-danger">*</span></label>
+          <textarea name="reply" class="form-control" rows="4" required></textarea>
+        </div>
+        <div class="d-flex gap-2">
+          <button type="submit" class="btn btn-warning text-dark fw-semibold">Send Reply</button>
+          <a href="{% url 'shop_view_enquiries' %}" class="btn btn-outline-secondary">Cancel</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}
