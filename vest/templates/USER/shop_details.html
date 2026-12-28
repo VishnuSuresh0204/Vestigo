@@ -1,0 +1,56 @@
+{% extends 'USER/commen.html' %}
+
+{% block title %}{{ shop.shop_name }} | Vestigo{% endblock %}
+
+{% block content %}
+<div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
+  <div class="row g-4 align-items-center">
+    {% if shop.shop_image %}
+    <div class="col-md-3">
+      <img src="{{ shop.shop_image.url }}" alt="{{ shop.shop_name }}" class="img-fluid rounded-3 object-fit-cover" style="max-height:180px;width:100%;">
+    </div>
+    {% endif %}
+    <div class="col">
+      <div class="d-flex flex-wrap justify-content-between align-items-start gap-2">
+        <div>
+          <h2 class="fw-bold mb-1">{{ shop.shop_name }}</h2>
+          <p class="text-muted small mb-2">Owner: {{ shop.owner_name }} &bull; {{ shop.phone }} &bull; {{ shop.email }}</p>
+        </div>
+        {% if shop.online_order_enabled %}
+          <span class="badge bg-success">Online Ordering Enabled</span>
+        {% else %}
+          <span class="badge bg-secondary">In-Store Only</span>
+        {% endif %}
+      </div>
+      <p class="small mb-2"><i class="bi bi-geo-alt me-1"></i> {{ shop.address }}</p>
+      {% if shop.description %}<p class="small text-secondary mb-3">{{ shop.description }}</p>{% endif %}
+      <div class="d-flex flex-wrap gap-2">
+        <a href="{% url 'user_open_chat' shop.id %}" class="btn btn-teal btn-sm"><i class="bi bi-chat-dots me-1"></i> Chat with Shop</a>
+        <a href="{% url 'user_add_feedback' shop.id %}" class="btn btn-outline-warning text-dark btn-sm"><i class="bi bi-star me-1"></i> Leave Feedback</a>
+        <a href="{% url 'user_report_shop' shop.id %}" class="btn btn-outline-danger btn-sm"><i class="bi bi-flag me-1"></i> Report Shop</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<h4 class="fw-bold mb-3">Available Products</h4>
+<div class="row g-4">
+  {% for product in products %}
+  <div class="col-sm-6 col-md-4 col-lg-3">
+    <div class="card border-0 shadow-sm rounded-4 h-100 overflow-hidden">
+      {% if product.product_image %}
+        <img src="{{ product.product_image.url }}" alt="{{ product.product_name }}" class="card-img-top object-fit-cover" style="height:170px;">
+      {% endif %}
+      <div class="card-body d-flex flex-column">
+        <span class="badge bg-light text-dark border align-self-start mb-2">{{ product.category.name }}</span>
+        <h6 class="fw-bold mb-1">{{ product.product_name }}</h6>
+        <div class="fw-bold text-success mb-2">₹{{ product.price }}</div>
+        <a href="{% url 'user_view_product' product.id %}" class="btn btn-outline-primary btn-sm mt-auto">View Details</a>
+      </div>
+    </div>
+  </div>
+  {% empty %}
+  <div class="col-12 text-muted">No products currently available in this shop.</div>
+  {% endfor %}
+</div>
+{% endblock %}
