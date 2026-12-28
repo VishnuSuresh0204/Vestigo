@@ -1,0 +1,53 @@
+{% extends 'SHOP/commen.html' %}
+
+{% block title %}Daily Sales | Vestigo Shop{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <h3 class="fw-bold mb-1">Daily Sales Report</h3>
+    <p class="text-muted small mb-0">Date: {{ report_date|date:"M d, Y" }}</p>
+  </div>
+  <div class="d-flex gap-2">
+    <a href="{% url 'shop_weekly_sales' %}" class="btn btn-outline-primary btn-sm">Weekly</a>
+    <a href="{% url 'shop_monthly_sales' %}" class="btn btn-outline-primary btn-sm">Monthly</a>
+  </div>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-md-6">
+    <div class="card border-0 shadow-sm rounded-4 p-3">
+      <span class="text-muted small">Delivered Orders Today</span>
+      <h3 class="fw-bold mb-0">{{ total_orders }}</h3>
+    </div>
+  </div>
+  <div class="col-md-6">
+    <div class="card border-0 shadow-sm rounded-4 p-3">
+      <span class="text-muted small">Total Sales Today</span>
+      <h3 class="fw-bold text-success mb-0">₹{{ total_sales }}</h3>
+    </div>
+  </div>
+</div>
+
+<div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead class="table-light">
+        <tr><th>Order #</th><th>Customer</th><th>Amount</th><th>Time</th></tr>
+      </thead>
+      <tbody>
+        {% for o in orders %}
+        <tr>
+          <td class="fw-bold">{{ o.order_number }}</td>
+          <td>{{ o.user.name }}</td>
+          <td class="fw-semibold text-success">₹{{ o.total_amount }}</td>
+          <td class="small text-muted">{{ o.ordered_at|date:"H:i" }}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="4" class="text-center py-4 text-muted">No delivered orders today.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
