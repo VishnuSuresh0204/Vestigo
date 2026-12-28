@@ -1,0 +1,75 @@
+{% extends 'commen.html' %}
+
+{% block title %}Shop Registration | Vestigo{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-md-9 col-lg-8">
+      <div class="card border-0 shadow-lg rounded-4 p-4 p-md-5 bg-white">
+        <div class="text-center mb-4">
+          <div class="vg-brand-icon mx-auto mb-3" style="background: linear-gradient(135deg, #d97706 0%, #f59e0b 100%);">
+            <i class="bi bi-shop-window"></i>
+          </div>
+          <h3 class="fw-bold mb-1">Register Your Shop</h3>
+          <p class="text-muted small mb-0">Join Vestigo to list products, receive enquiries, and accept local orders</p>
+        </div>
+
+        <form method="post" action="{% url 'shop_registration' %}" enctype="multipart/form-data">
+          {% csrf_token %}
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label fw-semibold small">Shop Name <span class="text-danger">*</span></label>
+              <input type="text" name="shop_name" class="form-control" placeholder="e.g., Green Valley Mart" required>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold small">Owner Name <span class="text-danger">*</span></label>
+              <input type="text" name="owner_name" class="form-control" placeholder="Owner full name" required>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold small">Username <span class="text-danger">*</span></label>
+              <input type="text" name="username" class="form-control" placeholder="Choose a username" required>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold small">Email Address <span class="text-danger">*</span></label>
+              <input type="email" name="email" class="form-control" placeholder="shop@example.com" required>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold small">Phone Number <span class="text-danger">*</span></label>
+              <input type="text" name="phone" class="form-control" placeholder="Contact number" required>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold small">Shop Image</label>
+              <input type="file" name="shop_image" class="form-control" accept="image/*">
+            </div>
+            <div class="col-12">
+              <label class="form-label fw-semibold small">Shop Address <span class="text-danger">*</span></label>
+              <textarea name="address" class="form-control" rows="2" placeholder="Full shop street address" required></textarea>
+            </div>
+            <div class="col-12">
+              <label class="form-label fw-semibold small">Description</label>
+              <textarea name="description" class="form-control" rows="2" placeholder="What does your shop specialize in?"></textarea>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold small">Password <span class="text-danger">*</span></label>
+              <input type="password" name="password" class="form-control" placeholder="Create password" required>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold small">Confirm Password <span class="text-danger">*</span></label>
+              <input type="password" name="confirm_password" class="form-control" placeholder="Confirm password" required>
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-warning text-dark fw-bold w-100 py-2 mt-4">
+            <i class="bi bi-check2-circle me-1"></i> Submit Shop Registration
+          </button>
+        </form>
+
+        <div class="text-center mt-3 small text-muted">
+          Already registered? <a href="{% url 'login' %}" class="fw-semibold text-decoration-none" style="color: var(--vg-primary);">Sign In</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
