@@ -58,6 +58,9 @@
           <h3 class="fw-bold mb-1">Debit / ATM Card Payment</h3>
           <p class="text-muted small mb-0">
             Order <strong>{{ order.order_number }}</strong> &bull; {{ order.shop.shop_name }}
+            {% for item in order.items.all %}
+              <br>{{ item.product.product_name }} &times; {{ item.quantity }} (₹{{ item.price }} each)
+            {% endfor %}
           </p>
         </div>
         <div class="text-end">
