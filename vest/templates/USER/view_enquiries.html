@@ -14,7 +14,11 @@
           <h5 class="fw-bold mb-1">{{ eq.subject }}</h5>
           <small class="text-muted">Shop: {{ eq.shop.shop_name }}{% if eq.product %} &bull; Product: {{ eq.product.product_name }}{% endif %}</small>
         </div>
-        <span class="badge bg-{% if eq.status == 'replied' %}success{% else %}warning text-dark{% endif %}">{{ eq.status|title }}</span>
+        <div class="d-flex align-items-center gap-2">
+          <span class="badge bg-{% if eq.status == 'replied' %}success{% else %}warning text-dark{% endif %}">{{ eq.status|title }}</span>
+          <a href="{% url 'user_add_enquiry_feedback' eq.id %}" class="btn btn-outline-warning text-dark btn-sm"><i class="bi bi-star me-1"></i> Feedback</a>
+          <a href="{% url 'user_report_enquiry' eq.id %}" class="btn btn-outline-danger btn-sm"><i class="bi bi-flag me-1"></i> Report</a>
+        </div>
       </div>
       <p class="small mb-2">{{ eq.message }}</p>
       {% if eq.reply %}
