@@ -29,6 +29,9 @@
           <td><span class="badge bg-info text-dark">{{ o.get_order_status_display }}</span></td>
           <td class="small text-muted">{{ o.ordered_at|date:"M d, Y" }}</td>
           <td class="text-end text-nowrap">
+            {% if o.payment_method == 'online' and o.payment_status == 'pending' %}
+              <a href="{% url 'user_card_payment' o.id %}" class="btn btn-teal btn-sm">Pay Now</a>
+            {% endif %}
             <a href="{% url 'user_order_details' o.id %}" class="btn btn-outline-primary btn-sm">View</a>
             {% if o.order_status == 'delivered' %}
               <a href="{% url 'user_add_order_feedback' o.id %}" class="btn btn-outline-warning text-dark btn-sm">Feedback</a>
