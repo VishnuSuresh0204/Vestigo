@@ -19,7 +19,15 @@
       <p class="text-muted small mb-3">
         Sold by <a href="{% url 'user_view_shop' product.shop.id %}" class="fw-semibold text-decoration-none">{{ product.shop.shop_name }}</a>
       </p>
-      <h3 class="fw-bold text-success mb-3">₹{{ product.price }}</h3>
+      {% if best_offer %}
+        <div class="d-flex align-items-baseline gap-2 mb-3">
+          <h3 class="fw-bold text-success mb-0">₹{{ discounted_price }}</h3>
+          <span class="text-muted text-decoration-line-through">₹{{ product.price }}</span>
+          <span class="badge bg-success-subtle text-success">Save ₹{{ discount_amount }}</span>
+        </div>
+      {% else %}
+        <h3 class="fw-bold text-success mb-3">₹{{ product.price }}</h3>
+      {% endif %}
       <p class="small mb-3">{{ product.description|default:"No description provided." }}</p>
       <p class="small mb-4">
         <strong>Stock:</strong>
