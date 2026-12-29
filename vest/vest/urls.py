@@ -61,6 +61,7 @@ urlpatterns = [
 
     # Feedback and Reports
     path('admin-feedback/', views.admin_view_feedback, name='admin_view_feedback'),
+    path('admin-feedback/<int:id>/', views.admin_view_feedback_details, name='admin_view_feedback_details'),
     path('admin-reports/', views.admin_view_reports, name='admin_view_reports'),
     path('admin-update-report/<int:id>/', views.admin_update_report, name='admin_update_report'),
 
@@ -102,9 +103,18 @@ urlpatterns = [
 
     # Feedback and Reports
     path('user-add-feedback/<int:id>/', views.user_add_feedback, name='user_add_feedback'),
+    path('user-add-order-feedback/<int:id>/', views.user_add_order_feedback, name='user_add_order_feedback'),
+    path('user-add-enquiry-feedback/<int:id>/', views.user_add_enquiry_feedback, name='user_add_enquiry_feedback'),
+    path('user-feedbacks/', views.user_view_feedbacks, name='user_view_feedbacks'),
+    path('user-edit-feedback/<int:id>/', views.user_edit_feedback, name='user_edit_feedback'),
+    path('user-delete-feedback/<int:id>/', views.user_delete_feedback, name='user_delete_feedback'),
     path('user-report-shop/<int:id>/', views.user_report_shop, name='user_report_shop'),
     path('user-report-product/<int:id>/', views.user_report_product, name='user_report_product'),
+    path('user-report-order/<int:id>/', views.user_report_order, name='user_report_order'),
+    path('user-report-enquiry/<int:id>/', views.user_report_enquiry, name='user_report_enquiry'),
     path('user-reports/', views.user_view_reports, name='user_view_reports'),
+    path('user-edit-report/<int:id>/', views.user_edit_report, name='user_edit_report'),
+    path('user-delete-report/<int:id>/', views.user_delete_report, name='user_delete_report'),
 
     # Notifications
     path('user-notifications/', views.user_view_notifications, name='user_view_notifications'),
