@@ -937,13 +937,32 @@ def admin_view_feedback(request):
         return redirect('login')
 
     feedbacks = Feedback.objects.select_related(
-        'user', 'shop'
+        'user', 'shop', 'order', 'enquiry'
     ).order_by('-created_at')
 
     return render(
         request,
         'ADMIN/view_feedback.html',
         {'feedbacks': feedbacks}
+    )
+
+
+def admin_view_feedback_details(request, id):
+
+    if not check_admin(request):
+        return redirect('login')
+
+    feedback = get_object_or_404(
+        Feedback.objects.select_related(
+            'user', 'shop', 'order', 'enquiry'
+        ).prefetch_related('order__items__product'),
+        id=id
+    )
+
+    return render(
+        request,
+        'ADMIN/feedback_details.html',
+        {'feedback': feedback}
     )
 
 
@@ -957,7 +976,7 @@ def admin_view_reports(request):
         return redirect('login')
 
     reports = Report.objects.select_related(
-        'user', 'shop', 'product'
+        'user', 'shop', 'product', 'order', 'enquiry'
     ).order_by('-created_at')
 
     return render(
@@ -976,7 +995,12 @@ def admin_update_report(request, id):
     if not check_admin(request):
         return redirect('login')
 
-    report = get_object_or_404(Report, id=id)
+    report = get_object_or_404(
+        Report.objects.select_related(
+            'user', 'shop', 'product', 'order', 'enquiry'
+        ).prefetch_related('order__items__product'),
+        id=id
+    )
 
     if request.method == 'POST':
 
@@ -1790,6 +1814,14 @@ def user_add_feedback(request, id):
         is_blocked=False
     )
 
+    if not Order.objects.filter(
+        user=profile,
+        shop=shop,
+        order_status='delivered'
+    ).exists():
+        messages.error(request, 'You can only add feedback after a product from this shop is delivered.')
+        return redirect('user_view_shop', id=shop.id)
+
     if request.method == 'POST':
 
         try:
@@ -1803,6 +1835,7 @@ def user_add_feedback(request, id):
             Feedback.objects.create(
                 user=profile,
                 shop=shop,
+                feedback_type='shop',
                 rating=rating,
                 comment=comment
             )
@@ -1826,6 +1859,193 @@ def user_add_feedback(request, id):
         'USER/add_feedback.html',
         {'shop': shop}
     )
+
+
+# ==========================================
+# 44B. ADD ORDER FEEDBACK (DELIVERED ONLY)
+# ==========================================
+
+def user_add_order_feedback(request, id):
+
+    if not check_user(request):
+        return redirect('login')
+
+    profile = get_user_profile(request)
+
+    order = get_object_or_404(Order, id=id, user=profile)
+
+    if order.order_status != 'delivered':
+        messages.error(request, 'You can only add feedback after the product is delivered.')
+        return redirect('user_order_details', id=order.id)
+
+    if request.method == 'POST':
+
+        try:
+
+            rating = int(request.POST.get('rating'))
+            comment = request.POST.get('comment', '').strip()
+
+            if rating < 1 or rating > 5:
+                raise ValueError
+
+            Feedback.objects.create(
+                user=profile,
+                shop=order.shop,
+                order=order,
+                feedback_type='order',
+                rating=rating,
+                comment=comment
+            )
+
+            create_notification(
+                order.shop.login,
+                'New Order Feedback',
+                profile.name + ' submitted feedback for order ' + order.order_number + '.'
+            )
+
+            messages.success(request, 'Order feedback submitted.')
+
+            return redirect('user_view_feedbacks')
+
+        except (ValueError, TypeError):
+
+            messages.error(request, 'Enter a valid rating from 1 to 5.')
+
+    return render(
+        request,
+        'USER/add_order_feedback.html',
+        {'order': order}
+    )
+
+
+# ==========================================
+# 44C. ADD ENQUIRY FEEDBACK
+# ==========================================
+
+def user_add_enquiry_feedback(request, id):
+
+    if not check_user(request):
+        return redirect('login')
+
+    profile = get_user_profile(request)
+
+    enquiry = get_object_or_404(Enquiry, id=id, user=profile)
+
+    if request.method == 'POST':
+
+        try:
+
+            rating = int(request.POST.get('rating'))
+            comment = request.POST.get('comment', '').strip()
+
+            if rating < 1 or rating > 5:
+                raise ValueError
+
+            Feedback.objects.create(
+                user=profile,
+                shop=enquiry.shop,
+                enquiry=enquiry,
+                feedback_type='enquiry',
+                rating=rating,
+                comment=comment
+            )
+
+            create_notification(
+                enquiry.shop.login,
+                'New Enquiry Feedback',
+                profile.name + ' submitted feedback for enquiry: ' + enquiry.subject
+            )
+
+            messages.success(request, 'Enquiry feedback submitted.')
+
+            return redirect('user_view_feedbacks')
+
+        except (ValueError, TypeError):
+
+            messages.error(request, 'Enter a valid rating from 1 to 5.')
+
+    return render(
+        request,
+        'USER/add_enquiry_feedback.html',
+        {'enquiry': enquiry}
+    )
+
+
+# ==========================================
+# 44D. VIEW / EDIT / DELETE USER FEEDBACK
+# ==========================================
+
+def user_view_feedbacks(request):
+
+    if not check_user(request):
+        return redirect('login')
+
+    profile = get_user_profile(request)
+
+    feedbacks = Feedback.objects.filter(
+        user=profile
+    ).select_related('shop', 'order', 'enquiry').order_by('-created_at')
+
+    return render(
+        request,
+        'USER/view_feedbacks.html',
+        {'feedbacks': feedbacks}
+    )
+
+
+def user_edit_feedback(request, id):
+
+    if not check_user(request):
+        return redirect('login')
+
+    profile = get_user_profile(request)
+
+    feedback = get_object_or_404(Feedback, id=id, user=profile)
+
+    if request.method == 'POST':
+
+        try:
+
+            rating = int(request.POST.get('rating'))
+            comment = request.POST.get('comment', '').strip()
+
+            if rating < 1 or rating > 5:
+                raise ValueError
+
+            feedback.rating = rating
+            feedback.comment = comment
+            feedback.save()
+
+            messages.success(request, 'Feedback updated.')
+
+            return redirect('user_view_feedbacks')
+
+        except (ValueError, TypeError):
+
+            messages.error(request, 'Enter a valid rating from 1 to 5.')
+
+    return render(
+        request,
+        'USER/edit_feedback.html',
+        {'feedback': feedback}
+    )
+
+
+def user_delete_feedback(request, id):
+
+    if not check_user(request):
+        return redirect('login')
+
+    profile = get_user_profile(request)
+
+    if request.method == 'POST':
+
+        feedback = get_object_or_404(Feedback, id=id, user=profile)
+        feedback.delete()
+
+        messages.success(request, 'Feedback deleted.')
+
+    return redirect('user_view_feedbacks')
 
 
 # ==========================================
@@ -1912,6 +2132,91 @@ def user_report_product(request, id):
 
 
 # ==========================================
+# 46B. REPORT ORDER
+# ==========================================
+
+def user_report_order(request, id):
+
+    if not check_user(request):
+        return redirect('login')
+
+    profile = get_user_profile(request)
+
+    order = get_object_or_404(Order, id=id, user=profile)
+
+    if request.method == 'POST':
+
+        subject = request.POST.get('subject', '').strip()
+        description = request.POST.get('description', '').strip()
+
+        if subject and description:
+
+            Report.objects.create(
+                user=profile,
+                shop=order.shop,
+                order=order,
+                report_type='order',
+                subject=subject,
+                description=description
+            )
+
+            messages.success(request, 'Order report submitted.')
+
+            return redirect('user_view_reports')
+
+        messages.error(request, 'Enter subject and description.')
+
+    return render(
+        request,
+        'USER/report_order.html',
+        {'order': order}
+    )
+
+
+# ==========================================
+# 46C. REPORT ENQUIRY
+# ==========================================
+
+def user_report_enquiry(request, id):
+
+    if not check_user(request):
+        return redirect('login')
+
+    profile = get_user_profile(request)
+
+    enquiry = get_object_or_404(Enquiry, id=id, user=profile)
+
+    if request.method == 'POST':
+
+        subject = request.POST.get('subject', '').strip()
+        description = request.POST.get('description', '').strip()
+
+        if subject and description:
+
+            Report.objects.create(
+                user=profile,
+                shop=enquiry.shop,
+                product=enquiry.product,
+                enquiry=enquiry,
+                report_type='enquiry',
+                subject=subject,
+                description=description
+            )
+
+            messages.success(request, 'Enquiry report submitted.')
+
+            return redirect('user_view_reports')
+
+        messages.error(request, 'Enter subject and description.')
+
+    return render(
+        request,
+        'USER/report_enquiry.html',
+        {'enquiry': enquiry}
+    )
+
+
+# ==========================================
 # 47. VIEW USER REPORTS
 # ==========================================
 
@@ -1924,6 +2229,8 @@ def user_view_reports(request):
 
     reports = Report.objects.filter(
         user=profile
+    ).select_related(
+        'shop', 'product', 'order', 'enquiry'
     ).order_by('-created_at')
 
     return render(
@@ -1931,6 +2238,64 @@ def user_view_reports(request):
         'USER/view_reports.html',
         {'reports': reports}
     )
+
+
+# ==========================================
+# 47B. EDIT USER REPORT
+# ==========================================
+
+def user_edit_report(request, id):
+
+    if not check_user(request):
+        return redirect('login')
+
+    profile = get_user_profile(request)
+
+    report = get_object_or_404(Report, id=id, user=profile)
+
+    if request.method == 'POST':
+
+        subject = request.POST.get('subject', '').strip()
+        description = request.POST.get('description', '').strip()
+
+        if subject and description:
+
+            report.subject = subject
+            report.description = description
+            report.save()
+
+            messages.success(request, 'Report updated.')
+
+            return redirect('user_view_reports')
+
+        messages.error(request, 'Enter subject and description.')
+
+    return render(
+        request,
+        'USER/edit_report.html',
+        {'report': report}
+    )
+
+
+# ==========================================
+# 47C. DELETE USER REPORT
+# ==========================================
+
+def user_delete_report(request, id):
+
+    if not check_user(request):
+        return redirect('login')
+
+    profile = get_user_profile(request)
+
+    if request.method == 'POST':
+
+        report = get_object_or_404(Report, id=id, user=profile)
+        report.delete()
+
+        messages.success(request, 'Report deleted.')
+
+    return redirect('user_view_reports')
 
 
 # ==========================================
