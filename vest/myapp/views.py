@@ -92,6 +92,11 @@ def get_shop_profile(request):
     )
 
 
+def is_valid_phone(phone):
+
+    return phone.isdigit() and len(phone) == 10
+
+
 def create_notification(recipient, title, message):
 
     Notification.objects.create(
@@ -254,6 +259,9 @@ def user_registration(request):
             if not all([name, username, email, password, confirm_password]):
                 raise ValueError('Please fill in all required fields.')
 
+            if phone and not is_valid_phone(phone):
+                raise ValueError('Enter a valid 10-digit phone number.')
+
             if password != confirm_password:
                 raise ValueError('Passwords do not match.')
 
@@ -325,6 +333,9 @@ def shop_registration(request):
                 email, phone, address, password, confirm_password
             ]):
                 raise ValueError('Please fill in all required fields.')
+
+            if not is_valid_phone(phone):
+                raise ValueError('Enter a valid 10-digit phone number.')
 
             if password != confirm_password:
                 raise ValueError('Passwords do not match.')
@@ -776,6 +787,9 @@ def admin_add_offer(request):
             if end_date <= start_date:
                 raise ValueError('End date must be after start date.')
 
+            if end_date <= timezone.now():
+                raise ValueError('Offer end date must be in the future.')
+
             category = Category.objects.filter(
                 id=request.POST.get('category')
             ).first() if request.POST.get('category') else None
@@ -1092,10 +1106,15 @@ def user_edit_profile(request):
 
         name = request.POST.get('name', '').strip()
         email = request.POST.get('email', '').strip()
+        phone = request.POST.get('phone', '').strip()
 
         if not name or not email:
 
             messages.error(request, 'Name and email are required.')
+
+        elif phone and not is_valid_phone(phone):
+
+            messages.error(request, 'Enter a valid 10-digit phone number.')
 
         elif UserRegistration.objects.filter(
             email=email
@@ -1733,6 +1752,10 @@ def user_place_order(request, id):
                     'New order received: ' + order.order_number
                 )
 
+            if payment_method == 'online':
+                messages.info(request, 'Order placed. Please complete your card payment.')
+                return redirect('user_card_payment', id=order.id)
+
             messages.success(request, 'Order placed successfully.')
 
             return redirect('user_order_history')
@@ -1745,6 +1768,82 @@ def user_place_order(request, id):
         request,
         'USER/place_order.html',
         {'product': product}
+    )
+
+
+# ==========================================
+# 41B. DUMMY CARD PAYMENT
+# ==========================================
+
+def user_card_payment(request, id):
+
+    if not check_user(request):
+        return redirect('login')
+
+    profile = get_user_profile(request)
+
+    order = get_object_or_404(
+        Order.objects.select_related('shop').prefetch_related('items__product'),
+        id=id,
+        user=profile
+    )
+
+    if order.payment_status == 'paid':
+        messages.info(request, 'This order has already been paid.')
+        return redirect('user_order_details', id=order.id)
+
+    if request.method == 'POST':
+
+        card_holder = request.POST.get('card_holder', '').strip()
+        card_number = request.POST.get('card_number', '').replace(' ', '').strip()
+        expiry = request.POST.get('expiry', '').strip()
+        cvv = request.POST.get('cvv', '').strip()
+
+        expiry_valid = False
+        expiry_error = 'Enter expiry in MM/YY format.'
+        if len(expiry) == 5 and expiry[2] == '/':
+            mm_str, yy_str = expiry.split('/', 1)
+            if mm_str.isdigit() and yy_str.isdigit():
+                mm = int(mm_str)
+                yy = 2000 + int(yy_str)
+                if 1 <= mm <= 12:
+                    today = timezone.localdate()
+                    if yy > today.year or (yy == today.year and mm >= today.month):
+                        expiry_valid = True
+                    else:
+                        expiry_error = 'Card has expired.'
+                else:
+                    expiry_error = 'Invalid expiry month (01-12).'
+
+        if not card_holder:
+            messages.error(request, 'Enter cardholder name.')
+        elif not (card_number.isdigit() and len(card_number) == 16):
+            messages.error(request, 'Enter a valid 16-digit card number.')
+        elif not expiry_valid:
+            messages.error(request, expiry_error)
+        elif not (cvv.isdigit() and len(cvv) in (3, 4)):
+            messages.error(request, 'Enter a valid 3 or 4 digit CVV.')
+        else:
+            order.payment_method = 'online'
+            order.payment_status = 'paid'
+            order.save()
+
+            create_notification(
+                order.shop.login,
+                'Payment Received',
+                'Online payment received for order ' + order.order_number + '.'
+            )
+
+            messages.success(
+                request,
+                'Payment successful! Order ' + order.order_number + ' is now paid.'
+            )
+            return redirect('user_order_details', id=order.id)
+
+    return render(
+        request,
+        'USER/card_payment.html',
+        {'order': order, 'profile': profile}
     )
 
 
@@ -2389,10 +2488,15 @@ def shop_edit_profile(request):
 
         shop_name = request.POST.get('shop_name', '').strip()
         email = request.POST.get('email', '').strip()
+        phone = request.POST.get('phone', '').strip()
 
         if not shop_name or not email:
 
             messages.error(request, 'Shop name and email are required.')
+
+        elif phone and not is_valid_phone(phone):
+
+            messages.error(request, 'Enter a valid 10-digit phone number.')
 
         elif ShopRegistration.objects.filter(
             email=email
@@ -2549,8 +2653,8 @@ def shop_add_product(request):
             if not product_name:
                 raise ValueError('Product name is required.')
 
-            if price < 0 or stock < 0:
-                raise ValueError('Price or stock cannot be negative.')
+            if price <= 0 or stock < 0:
+                raise ValueError('Price must be positive and stock cannot be negative.')
 
             if not product_image:
                 raise ValueError('Product image is required.')
@@ -2608,7 +2712,7 @@ def shop_edit_product(request, id):
             price = Decimal(request.POST.get('price'))
             stock = int(request.POST.get('stock'))
 
-            if price < 0 or stock < 0:
+            if price <= 0 or stock < 0:
                 raise ValueError
 
             product.product_name = request.POST.get(
