@@ -1,0 +1,78 @@
+{% extends 'ADMIN/commen.html' %}
+
+{% block title %}Feedback Details | Vestigo Admin{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-9">
+    <div class="mb-3">
+      <a href="{% url 'admin_view_feedback' %}" class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-left me-1"></i> Back to Feedback</a>
+    </div>
+
+    <div class="card border-0 shadow-sm rounded-4 p-4">
+      <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
+        <div>
+          <span class="badge bg-secondary-subtle text-dark text-uppercase mb-2">{{ feedback.feedback_type }} Feedback</span>
+          <h4 class="fw-bold mb-1">Rating: {{ feedback.rating }}/5</h4>
+          <p class="small text-muted mb-0">
+            Submitted on {{ feedback.created_at|date:"M d, Y H:i" }} &bull; Last updated {{ feedback.updated_at|date:"M d, Y H:i" }}
+          </p>
+        </div>
+        <span class="badge bg-warning text-dark fs-6"><i class="bi bi-star-fill me-1"></i>{{ feedback.rating }}/5</span>
+      </div>
+
+      <div class="row g-3 small mb-4">
+        <div class="col-md-6">
+          <div class="bg-light p-3 rounded-3 h-100">
+            <h6 class="fw-bold mb-2">Customer Details</h6>
+            <div><strong>Name:</strong> {{ feedback.user.name }}</div>
+            <div><strong>Email:</strong> {{ feedback.user.email }}</div>
+            <div><strong>Phone:</strong> {{ feedback.user.phone|default:"-" }}</div>
+          </div>
+        </div>
+        <div class="col-md-6">
+          <div class="bg-light p-3 rounded-3 h-100">
+            <h6 class="fw-bold mb-2">Shop &amp; Target</h6>
+            <div><strong>Shop:</strong> {{ feedback.shop.shop_name }} ({{ feedback.shop.phone }})</div>
+            <div><strong>Order:</strong> {% if feedback.order %}{{ feedback.order.order_number }} — {{ feedback.order.get_order_status_display }}{% else %}-{% endif %}</div>
+            <div><strong>Enquiry:</strong> {% if feedback.enquiry %}{{ feedback.enquiry.subject }} ({{ feedback.enquiry.status|title }}){% else %}-{% endif %}</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="mb-4">
+        <h6 class="fw-bold">Feedback Comment</h6>
+        <div class="bg-light p-3 rounded-3 small">{{ feedback.comment|default:"No comment provided." }}</div>
+      </div>
+
+      {% if feedback.order %}
+      <div class="mb-3">
+        <h6 class="fw-bold">Order Details ({{ feedback.order.order_number }})</h6>
+        <div class="bg-light p-3 rounded-3 small">
+          <div class="mb-2">
+            <strong>Delivery Address:</strong> {{ feedback.order.delivery_address }} &bull;
+            <strong>Total:</strong> ₹{{ feedback.order.total_amount }}
+          </div>
+          <ul class="mb-0 ps-3">
+            {% for item in feedback.order.items.all %}
+              <li>{{ item.product.product_name }} &times; {{ item.quantity }} (₹{{ item.subtotal }})</li>
+            {% endfor %}
+          </ul>
+        </div>
+      </div>
+      {% endif %}
+
+      {% if feedback.enquiry %}
+      <div>
+        <h6 class="fw-bold">Enquiry Details</h6>
+        <div class="bg-light p-3 rounded-3 small">
+          <div class="mb-1"><strong>Subject:</strong> {{ feedback.enquiry.subject }}</div>
+          <div class="mb-1"><strong>Message:</strong> {{ feedback.enquiry.message }}</div>
+          <div><strong>Shop Reply:</strong> {{ feedback.enquiry.reply|default:"No reply yet" }}</div>
+        </div>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}
