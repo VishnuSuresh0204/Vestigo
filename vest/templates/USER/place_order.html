@@ -7,23 +7,39 @@
   <div class="col-md-8 col-lg-6">
     <div class="card border-0 shadow-sm rounded-4 p-4">
       <h4 class="fw-bold mb-1">Place Order</h4>
-      <p class="text-muted small mb-4">{{ product.product_name }} &bull; ₹{{ product.price }} each ({{ product.stock }} available)</p>
+      <p class="text-muted small mb-2">{{ product.product_name }} ({{ product.stock }} available)</p>
+      {% if best_offer %}
+        <div class="alert alert-success py-2 px-3 small mb-3">
+          <i class="bi bi-tag-fill me-1"></i>
+          Offer applied: <strong>{{ best_offer.title }}</strong> —
+          Unit price: <strong>₹{{ discounted_price }}</strong>
+          <span class="text-decoration-line-through text-muted ms-1">₹{{ product.price }}</span>
+          (Save ₹{{ discount_amount }} per item)
+        </div>
+      {% else %}
+        <p class="fw-semibold text-success small mb-3">Unit Price: ₹{{ product.price }}</p>
+      {% endif %}
+
       <form method="post">
         {% csrf_token %}
         <div class="mb-3">
           <label class="form-label fw-semibold small">Quantity <span class="text-danger">*</span></label>
-          <input type="number" name="quantity" class="form-control" min="1" max="{{ product.stock }}" value="1" required>
+          <input type="number" name="quantity" id="orderQty" class="form-control" min="1" max="{{ product.stock }}" step="1" value="1" required>
         </div>
         <div class="mb-3">
           <label class="form-label fw-semibold small">Delivery Address <span class="text-danger">*</span></label>
           <textarea name="delivery_address" class="form-control" rows="3" required>{{ product.shop.user.address|default:"" }}</textarea>
         </div>
-        <div class="mb-4">
+        <div class="mb-3">
           <label class="form-label fw-semibold small">Payment Method <span class="text-danger">*</span></label>
           <select name="payment_method" class="form-select" required>
             <option value="cod">Cash on Delivery</option>
-            <option value="online">Online Payment</option>
+            <option value="online">Online Payment (ATM / Debit Card)</option>
           </select>
+        </div>
+        <div class="bg-light p-3 rounded-3 mb-4 d-flex justify-content-between align-items-center">
+          <span class="fw-semibold small">Total Payable</span>
+          <span class="fs-5 fw-bold text-success" id="orderTotal">₹{{ discounted_price }}</span>
         </div>
         <div class="d-flex gap-2">
           <button type="submit" class="btn btn-teal">Confirm Order</button>
@@ -33,4 +49,18 @@
     </div>
   </div>
 </div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function() {
+  const unitPrice = parseFloat("{{ discounted_price }}");
+  const qtyEl = document.getElementById('orderQty');
+  const totalEl = document.getElementById('orderTotal');
+  qtyEl.addEventListener('input', function() {
+    const qty = Math.max(1, parseInt(this.value || '1', 10));
+    totalEl.textContent = '₹' + (unitPrice * qty).toFixed(2);
+  });
+})();
+</script>
 {% endblock %}
