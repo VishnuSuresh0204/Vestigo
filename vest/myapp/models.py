@@ -250,9 +250,13 @@ class Feedback(models.Model):
 
     user = models.ForeignKey(UserRegistration, on_delete=models.CASCADE, related_name='feedbacks')
     shop = models.ForeignKey(ShopRegistration, on_delete=models.CASCADE, related_name='feedbacks')
+    order = models.ForeignKey(Order, on_delete=models.CASCADE, related_name='feedbacks', null=True, blank=True)
+    enquiry = models.ForeignKey(Enquiry, on_delete=models.CASCADE, related_name='feedbacks', null=True, blank=True)
+    feedback_type = models.CharField(max_length=20, default='shop')
     rating = models.PositiveIntegerField(validators=[MinValueValidator(1), MaxValueValidator(5)])
     comment = models.TextField(blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
 
     def __str__(self):
         return f'{self.user.name} - {self.shop.shop_name}'
@@ -267,6 +271,8 @@ class Report(models.Model):
     user = models.ForeignKey(UserRegistration, on_delete=models.CASCADE, related_name='reports')
     shop = models.ForeignKey(ShopRegistration, on_delete=models.CASCADE, related_name='reports', null=True, blank=True)
     product = models.ForeignKey(Product, on_delete=models.CASCADE, related_name='reports', null=True, blank=True)
+    order = models.ForeignKey(Order, on_delete=models.CASCADE, related_name='reports', null=True, blank=True)
+    enquiry = models.ForeignKey(Enquiry, on_delete=models.CASCADE, related_name='reports', null=True, blank=True)
     report_type = models.CharField(max_length=20)
     subject = models.CharField(max_length=200)
     description = models.TextField()
