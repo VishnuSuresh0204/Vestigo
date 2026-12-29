@@ -1,0 +1,74 @@
+{% extends 'USER/commen.html' %}
+
+{% block title %}Active Offers | Vestigo{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <h3 class="fw-bold mb-1">Active Offers &amp; Discounts</h3>
+    <p class="text-muted small mb-0">Discounts are automatically applied on eligible product pages and at checkout.</p>
+  </div>
+  <a href="{% url 'user_view_products' %}" class="btn btn-teal btn-sm">Browse Products</a>
+</div>
+
+<div class="row g-4">
+  {% for offer in offers %}
+  <div class="col-md-6 col-lg-4">
+    <div class="card border-0 shadow-sm rounded-4 p-4 h-100">
+      <div class="d-flex justify-content-between align-items-start mb-2">
+        <h5 class="fw-bold mb-0">{{ offer.title }}</h5>
+        <span class="badge bg-warning text-dark">
+          {% if offer.discount_type == 'percentage' %}{{ offer.discount_value }}% OFF{% else %}₹{{ offer.discount_value }} OFF{% endif %}
+        </span>
+      </div>
+      {% if offer.description %}
+        <p class="small text-muted mb-3">{{ offer.description }}</p>
+      {% endif %}
+      <div class="small mb-3">
+        <div class="d-flex flex-wrap gap-1 mb-1">
+          {% if offer.apply_to_all_products %}<span class="badge bg-primary-subtle text-primary">All Products</span>{% endif %}
+          {% if offer.apply_to_all_categories %}<span class="badge bg-success-subtle text-success">All Categories</span>{% endif %}
+          {% if offer.apply_to_all_shops %}<span class="badge bg-warning-subtle text-dark">All Shops</span>{% endif %}
+        </div>
+        {% with prods=offer.products.all cats=offer.categories.all shps=offer.shops.all %}
+          {% if prods %}
+            <div class="mt-1">
+              <strong>Products ({{ prods|length }}):</strong>
+              {% for p in prods|slice:":3" %}{{ p.product_name }}{% if not forloop.last %}, {% endif %}{% endfor %}
+              {% if prods|length > 3 %}<span class="badge bg-light text-dark border">+{{ prods|length|add:"-3" }} more</span>{% endif %}
+            </div>
+          {% elif offer.product %}
+            <div class="mt-1"><strong>Product:</strong> {{ offer.product.product_name }}</div>
+          {% endif %}
+          {% if cats %}
+            <div class="mt-1">
+              <strong>Categories ({{ cats|length }}):</strong>
+              {% for c in cats|slice:":3" %}{{ c.name }}{% if not forloop.last %}, {% endif %}{% endfor %}
+              {% if cats|length > 3 %}<span class="badge bg-light text-dark border">+{{ cats|length|add:"-3" }} more</span>{% endif %}
+            </div>
+          {% elif offer.category %}
+            <div class="mt-1"><strong>Category:</strong> {{ offer.category.name }}</div>
+          {% endif %}
+          {% if shps %}
+            <div class="mt-1">
+              <strong>Shops ({{ shps|length }}):</strong>
+              {% for s in shps|slice:":3" %}{{ s.shop_name }}{% if not forloop.last %}, {% endif %}{% endfor %}
+              {% if shps|length > 3 %}<span class="badge bg-light text-dark border">+{{ shps|length|add:"-3" }} more</span>{% endif %}
+            </div>
+          {% elif offer.shop %}
+            <div class="mt-1"><strong>Shop:</strong> {{ offer.shop.shop_name }}</div>
+          {% endif %}
+        {% endwith %}
+      </div>
+      <div class="mt-auto text-muted small border-top pt-2">
+        Valid until {{ offer.end_date|date:"M d, Y H:i" }}
+      </div>
+    </div>
+  </div>
+  {% empty %}
+  <div class="col-12">
+    <div class="card border-0 shadow-sm rounded-4 p-5 text-center text-muted">No active offers available right now.</div>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}
