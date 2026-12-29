@@ -85,6 +85,7 @@ urlpatterns = [
     path('user-products/', views.user_view_products, name='user_view_products'),
     path('user-search-products/', views.user_search_products, name='user_search_products'),
     path('user-product/<int:id>/', views.user_view_product, name='user_view_product'),
+    path('user-offers/', views.user_view_offers, name='user_view_offers'),
     path('user-image-search/', views.user_image_search, name='user_image_search'),
 
     # Enquiries
