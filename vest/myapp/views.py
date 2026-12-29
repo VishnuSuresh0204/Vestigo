@@ -106,6 +106,65 @@ def create_notification(recipient, title, message):
     )
 
 
+def get_product_pricing(product):
+    """Compute active offers and best discounted price for a product."""
+    now = timezone.now()
+    offers = list(
+        Offer.objects.filter(
+            is_active=True,
+            start_date__lte=now,
+            end_date__gte=now
+        ).filter(
+            Q(apply_to_all_products=True)
+            | Q(apply_to_all_categories=True)
+            | Q(apply_to_all_shops=True)
+            | Q(product=product)
+            | Q(products=product)
+            | Q(category=product.category)
+            | Q(categories=product.category)
+            | Q(shop=product.shop)
+            | Q(shops=product.shop)
+        ).distinct().order_by('-created_at')
+    )
+
+    original_price = product.price
+    best_price = original_price
+    best_offer = None
+
+    for offer in offers:
+        if offer.discount_type == 'percentage':
+            discount = (original_price * offer.discount_value) / Decimal('100')
+        else:
+            discount = offer.discount_value
+
+        candidate = max(
+            Decimal('0.00'),
+            (original_price - discount).quantize(Decimal('0.01'))
+        )
+        if candidate < best_price:
+            best_price = candidate
+            best_offer = offer
+
+    return {
+        'original_price': original_price,
+        'discounted_price': best_price,
+        'discount_amount': (original_price - best_price).quantize(Decimal('0.01')),
+        'best_offer': best_offer,
+        'offers': offers,
+    }
+
+
+def attach_offer_pricing(products):
+    """Attach discounted_price and best_offer attributes to a sequence of products."""
+    product_list = list(products)
+    for prod in product_list:
+        pricing = get_product_pricing(prod)
+        prod.discounted_price = pricing['discounted_price']
+        prod.best_offer = pricing['best_offer']
+        prod.discount_amount = pricing['discount_amount']
+    return product_list
+
+
 # ==========================================
 # 1. HOME
 # ==========================================
@@ -727,7 +786,7 @@ def admin_view_offers(request):
 
     offers = Offer.objects.select_related(
         'category', 'product', 'shop'
-    ).order_by('-created_at')
+    ).prefetch_related('categories', 'products', 'shops').order_by('-created_at')
 
     return render(
         request,
@@ -790,30 +849,48 @@ def admin_add_offer(request):
             if end_date <= timezone.now():
                 raise ValueError('Offer end date must be in the future.')
 
-            category = Category.objects.filter(
-                id=request.POST.get('category')
-            ).first() if request.POST.get('category') else None
+            apply_to_all_categories = request.POST.get('apply_to_all_categories') == 'on'
+            apply_to_all_products = request.POST.get('apply_to_all_products') == 'on'
+            apply_to_all_shops = request.POST.get('apply_to_all_shops') == 'on'
 
-            product = Product.objects.filter(
-                id=request.POST.get('product')
-            ).first() if request.POST.get('product') else None
+            category_ids = [cid for cid in request.POST.getlist('categories') if cid]
+            if not category_ids and request.POST.get('category'):
+                category_ids = [request.POST.get('category')]
 
-            shop = ShopRegistration.objects.filter(
-                id=request.POST.get('shop')
-            ).first() if request.POST.get('shop') else None
+            product_ids = [pid for pid in request.POST.getlist('products') if pid]
+            if not product_ids and request.POST.get('product'):
+                product_ids = [request.POST.get('product')]
 
-            Offer.objects.create(
+            shop_ids = [sid for sid in request.POST.getlist('shops') if sid]
+            if not shop_ids and request.POST.get('shop'):
+                shop_ids = [request.POST.get('shop')]
+
+            selected_categories = Category.objects.filter(id__in=category_ids)
+            selected_products = Product.objects.filter(id__in=product_ids)
+            selected_shops = ShopRegistration.objects.filter(id__in=shop_ids)
+
+            offer = Offer.objects.create(
                 title=title,
                 description=request.POST.get('description', ''),
                 discount_type=discount_type,
                 discount_value=discount_value,
                 start_date=start_date,
                 end_date=end_date,
-                category=category,
-                product=product,
-                shop=shop,
+                category=selected_categories.first() if len(category_ids) == 1 and not apply_to_all_categories else None,
+                product=selected_products.first() if len(product_ids) == 1 and not apply_to_all_products else None,
+                shop=selected_shops.first() if len(shop_ids) == 1 and not apply_to_all_shops else None,
+                apply_to_all_categories=apply_to_all_categories,
+                apply_to_all_products=apply_to_all_products,
+                apply_to_all_shops=apply_to_all_shops,
                 is_active=True
             )
+
+            if not apply_to_all_categories and category_ids:
+                offer.categories.set(selected_categories)
+            if not apply_to_all_products and product_ids:
+                offer.products.set(selected_products)
+            if not apply_to_all_shops and shop_ids:
+                offer.shops.set(selected_shops)
 
             messages.success(request, 'Offer / discount added.')
 
@@ -888,19 +965,49 @@ def admin_edit_offer(request, id):
             offer.end_date = end_date
             offer.is_active = request.POST.get('is_active') == 'on'
 
-            offer.category = Category.objects.filter(
-                id=request.POST.get('category')
-            ).first() if request.POST.get('category') else None
+            apply_to_all_categories = request.POST.get('apply_to_all_categories') == 'on'
+            apply_to_all_products = request.POST.get('apply_to_all_products') == 'on'
+            apply_to_all_shops = request.POST.get('apply_to_all_shops') == 'on'
 
-            offer.product = Product.objects.filter(
-                id=request.POST.get('product')
-            ).first() if request.POST.get('product') else None
+            category_ids = [cid for cid in request.POST.getlist('categories') if cid]
+            if not category_ids and request.POST.get('category'):
+                category_ids = [request.POST.get('category')]
 
-            offer.shop = ShopRegistration.objects.filter(
-                id=request.POST.get('shop')
-            ).first() if request.POST.get('shop') else None
+            product_ids = [pid for pid in request.POST.getlist('products') if pid]
+            if not product_ids and request.POST.get('product'):
+                product_ids = [request.POST.get('product')]
+
+            shop_ids = [sid for sid in request.POST.getlist('shops') if sid]
+            if not shop_ids and request.POST.get('shop'):
+                shop_ids = [request.POST.get('shop')]
+
+            selected_categories = Category.objects.filter(id__in=category_ids)
+            selected_products = Product.objects.filter(id__in=product_ids)
+            selected_shops = ShopRegistration.objects.filter(id__in=shop_ids)
+
+            offer.apply_to_all_categories = apply_to_all_categories
+            offer.apply_to_all_products = apply_to_all_products
+            offer.apply_to_all_shops = apply_to_all_shops
+            offer.category = selected_categories.first() if len(category_ids) == 1 and not apply_to_all_categories else None
+            offer.product = selected_products.first() if len(product_ids) == 1 and not apply_to_all_products else None
+            offer.shop = selected_shops.first() if len(shop_ids) == 1 and not apply_to_all_shops else None
 
             offer.save()
+
+            if apply_to_all_categories:
+                offer.categories.clear()
+            else:
+                offer.categories.set(selected_categories)
+
+            if apply_to_all_products:
+                offer.products.clear()
+            else:
+                offer.products.set(selected_products)
+
+            if apply_to_all_shops:
+                offer.shops.clear()
+            else:
+                offer.shops.set(selected_shops)
 
             messages.success(request, 'Offer updated.')
 
@@ -1283,12 +1390,14 @@ def user_view_shop(request, id):
         is_blocked=False
     )
 
-    products = Product.objects.filter(
-        shop=shop,
-        is_available=True,
-        stock__gt=0,
-        category__is_active=True
-    ).select_related('category')
+    products = attach_offer_pricing(
+        Product.objects.filter(
+            shop=shop,
+            is_available=True,
+            stock__gt=0,
+            category__is_active=True
+        ).select_related('category')
+    )
 
     return render(
         request,
@@ -1309,13 +1418,15 @@ def user_view_products(request):
     if not check_user(request):
         return redirect('login')
 
-    products = Product.objects.filter(
-        is_available=True,
-        stock__gt=0,
-        shop__approval_status='approved',
-        shop__is_blocked=False,
-        category__is_active=True
-    ).select_related('shop', 'category')
+    products = attach_offer_pricing(
+        Product.objects.filter(
+            is_available=True,
+            stock__gt=0,
+            shop__approval_status='approved',
+            shop__is_blocked=False,
+            category__is_active=True
+        ).select_related('shop', 'category')
+    )
 
     categories = Category.objects.filter(is_active=True)
 
@@ -1341,13 +1452,15 @@ def user_search_products(request):
     search = request.GET.get('search', '').strip()
     category_id = request.GET.get('category')
 
-    products = Product.objects.filter(
-        is_available=True,
-        stock__gt=0,
-        shop__approval_status='approved',
-        shop__is_blocked=False,
-        category__is_active=True
-    ).select_related('shop', 'category')
+    products = attach_offer_pricing(
+        Product.objects.filter(
+            is_available=True,
+            stock__gt=0,
+            shop__approval_status='approved',
+            shop__is_blocked=False,
+            category__is_active=True
+        ).select_related('shop', 'category')
+    )
 
     if search:
 
@@ -1360,6 +1473,8 @@ def user_search_products(request):
 
     if category_id:
         products = products.filter(category_id=category_id)
+
+    products = attach_offer_pricing(products)
 
     return render(
         request,
@@ -1390,23 +1505,39 @@ def user_view_product(request, id):
         shop__is_blocked=False
     )
 
-    offers = Offer.objects.filter(
-        is_active=True,
-        start_date__lte=timezone.now(),
-        end_date__gte=timezone.now()
-    ).filter(
-        Q(product=product)
-        | Q(category=product.category)
-        | Q(shop=product.shop)
-    )
+    pricing = get_product_pricing(product)
 
     return render(
         request,
         'USER/product_details.html',
         {
             'product': product,
-            'offers': offers
+            'offers': pricing['offers'],
+            'discounted_price': pricing['discounted_price'],
+            'best_offer': pricing['best_offer'],
+            'discount_amount': pricing['discount_amount'],
         }
+    )
+
+
+def user_view_offers(request):
+
+    if not check_user(request):
+        return redirect('login')
+
+    now = timezone.now()
+    offers = Offer.objects.filter(
+        is_active=True,
+        start_date__lte=now,
+        end_date__gte=now
+    ).select_related('category', 'product', 'shop').prefetch_related(
+        'categories', 'products', 'shops'
+    ).order_by('-created_at')
+
+    return render(
+        request,
+        'USER/view_offers.html',
+        {'offers': offers}
     )
 
 
@@ -1722,7 +1853,9 @@ def user_place_order(request, id):
                 ):
                     raise ValueError('Insufficient stock.')
 
-                subtotal = locked_product.price * quantity
+                pricing = get_product_pricing(locked_product)
+                unit_price = pricing['discounted_price']
+                subtotal = unit_price * quantity
 
                 order = Order.objects.create(
                     user=profile,
@@ -1739,7 +1872,7 @@ def user_place_order(request, id):
                     order=order,
                     product=locked_product,
                     quantity=quantity,
-                    price=locked_product.price,
+                    price=unit_price,
                     subtotal=subtotal
                 )
 
@@ -1764,10 +1897,17 @@ def user_place_order(request, id):
 
             messages.error(request, str(e))
 
+    pricing = get_product_pricing(product)
+
     return render(
         request,
         'USER/place_order.html',
-        {'product': product}
+        {
+            'product': product,
+            'discounted_price': pricing['discounted_price'],
+            'best_offer': pricing['best_offer'],
+            'discount_amount': pricing['discount_amount'],
+        }
     )
 
 
