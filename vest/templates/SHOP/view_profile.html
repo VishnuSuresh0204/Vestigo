@@ -68,11 +68,11 @@
         <div class="row g-2 align-items-end">
           <div class="col-sm-4">
             <label class="form-label small fw-semibold mb-1">Latitude</label>
-            <input type="number" step="0.000001" id="shopLatInput" class="form-control form-control-sm" value="{{ shop.latitude|default:'' }}" placeholder="e.g. 9.977200">
+            <input type="number" step="0.000001" min="-90" max="90" id="shopLatInput" class="form-control form-control-sm" value="{{ shop.latitude|default:'' }}" placeholder="e.g. 9.977200">
           </div>
           <div class="col-sm-4">
             <label class="form-label small fw-semibold mb-1">Longitude</label>
-            <input type="number" step="0.000001" id="shopLngInput" class="form-control form-control-sm" value="{{ shop.longitude|default:'' }}" placeholder="e.g. 76.282500">
+            <input type="number" step="0.000001" min="-180" max="180" id="shopLngInput" class="form-control form-control-sm" value="{{ shop.longitude|default:'' }}" placeholder="e.g. 76.282500">
           </div>
           <div class="col-sm-4">
             <button type="button" id="saveManualShopLocBtn" class="btn btn-warning text-dark fw-semibold btn-sm w-100">
@@ -189,8 +189,8 @@
   document.getElementById('saveManualShopLocBtn').addEventListener('click', function() {
     const lat = parseFloat(latInput.value);
     const lng = parseFloat(lngInput.value);
-    if (isNaN(lat) || isNaN(lng)) {
-      statusEl.innerHTML = '<span class="text-danger">Please select a point on the map or enter valid coordinates.</span>';
+    if (isNaN(lat) || isNaN(lng) || lat < -90 || lat > 90 || lng < -180 || lng > 180) {
+      statusEl.innerHTML = '<span class="text-danger">Enter valid coordinates (Latitude -90 to 90, Longitude -180 to 180).</span>';
       return;
     }
     saveCoordinates(lat, lng);
