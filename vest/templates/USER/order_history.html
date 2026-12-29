@@ -28,8 +28,12 @@
           <td class="small">{{ o.get_payment_method_display }} ({{ o.get_payment_status_display }})</td>
           <td><span class="badge bg-info text-dark">{{ o.get_order_status_display }}</span></td>
           <td class="small text-muted">{{ o.ordered_at|date:"M d, Y" }}</td>
-          <td class="text-end">
+          <td class="text-end text-nowrap">
             <a href="{% url 'user_order_details' o.id %}" class="btn btn-outline-primary btn-sm">View</a>
+            {% if o.order_status == 'delivered' %}
+              <a href="{% url 'user_add_order_feedback' o.id %}" class="btn btn-outline-warning text-dark btn-sm">Feedback</a>
+            {% endif %}
+            <a href="{% url 'user_report_order' o.id %}" class="btn btn-outline-danger btn-sm">Report</a>
           </td>
         </tr>
         {% empty %}
