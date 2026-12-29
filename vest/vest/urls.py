@@ -98,6 +98,7 @@ urlpatterns = [
 
     # Orders
     path('user-place-order/<int:id>/', views.user_place_order, name='user_place_order'),
+    path('user-card-payment/<int:id>/', views.user_card_payment, name='user_card_payment'),
     path('user-order-history/', views.user_order_history, name='user_order_history'),
     path('user-order-details/<int:id>/', views.user_order_details, name='user_order_details'),
 
