@@ -24,7 +24,7 @@
           </div>
           <div class="col-md-6">
             <label class="form-label fw-semibold small">Phone</label>
-            <input type="text" name="phone" class="form-control" value="{{ shop.phone }}">
+            <input type="tel" name="phone" class="form-control" pattern="[0-9]{10}" minlength="10" maxlength="10" inputmode="numeric" title="Enter a 10-digit phone number" value="{{ shop.phone }}" required>
           </div>
           <div class="col-12">
             <label class="form-label fw-semibold small">Address</label>
