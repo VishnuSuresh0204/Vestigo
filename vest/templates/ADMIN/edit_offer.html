@@ -4,7 +4,7 @@
 
 {% block content %}
 <div class="row justify-content-center">
-  <div class="col-md-8 col-lg-7">
+  <div class="col-md-9 col-lg-8">
     <div class="card border-0 shadow-sm rounded-4 p-4">
       <h4 class="fw-bold mb-3">Edit Offer</h4>
       <form method="post">
@@ -37,32 +37,62 @@
             <label class="form-label fw-semibold small">End Date &amp; Time <span class="text-danger">*</span></label>
             <input type="datetime-local" name="end_date" id="endDate" class="form-control" value="{{ offer.end_date|date:'Y-m-d\TH:i' }}" required>
           </div>
-          <div class="col-md-4">
-            <label class="form-label fw-semibold small">Category</label>
-            <select name="category" class="form-select">
-              <option value="">-- Any --</option>
+
+          <div class="col-md-6">
+            <div class="d-flex justify-content-between align-items-center mb-1">
+              <label class="form-label fw-semibold small mb-0">Categories (Multiple)</label>
+              <div class="form-check form-check-inline mb-0">
+                <input class="form-check-input" type="checkbox" name="apply_to_all_categories" id="allCategoriesChk" {% if offer.apply_to_all_categories %}checked{% endif %}>
+                <label class="form-check-label small fw-semibold text-primary" for="allCategoriesChk">All Categories</label>
+              </div>
+            </div>
+            <select name="categories" id="categoriesSelect" class="form-select" multiple size="6" {% if offer.apply_to_all_categories %}disabled{% endif %}>
               {% for c in categories %}
-                <option value="{{ c.id }}" {% if offer.category_id == c.id %}selected{% endif %}>{{ c.name }}</option>
+                <option value="{{ c.id }}" {% if c in offer.categories.all or offer.category_id == c.id %}selected{% endif %}>{{ c.name }}</option>
               {% endfor %}
             </select>
+            <div class="d-flex gap-2 mt-1">
+              <button type="button" class="btn btn-outline-secondary btn-sm py-0" onclick="selectAllOptions('categoriesSelect', true)">Select All</button>
+              <button type="button" class="btn btn-outline-secondary btn-sm py-0" onclick="selectAllOptions('categoriesSelect', false)">Clear</button>
+            </div>
           </div>
-          <div class="col-md-4">
-            <label class="form-label fw-semibold small">Product</label>
-            <select name="product" class="form-select">
-              <option value="">-- Any --</option>
+
+          <div class="col-md-6">
+            <div class="d-flex justify-content-between align-items-center mb-1">
+              <label class="form-label fw-semibold small mb-0">Products (Multiple)</label>
+              <div class="form-check form-check-inline mb-0">
+                <input class="form-check-input" type="checkbox" name="apply_to_all_products" id="allProductsChk" {% if offer.apply_to_all_products %}checked{% endif %}>
+                <label class="form-check-label small fw-semibold text-primary" for="allProductsChk">All Products</label>
+              </div>
+            </div>
+            <select name="products" id="productsSelect" class="form-select" multiple size="6" {% if offer.apply_to_all_products %}disabled{% endif %}>
               {% for p in products %}
-                <option value="{{ p.id }}" {% if offer.product_id == p.id %}selected{% endif %}>{{ p.product_name }}</option>
+                <option value="{{ p.id }}" {% if p in offer.products.all or offer.product_id == p.id %}selected{% endif %}>{{ p.product_name }} (₹{{ p.price }})</option>
               {% endfor %}
             </select>
+            <div class="d-flex gap-2 mt-1">
+              <button type="button" class="btn btn-outline-secondary btn-sm py-0" onclick="selectAllOptions('productsSelect', true)">Select All</button>
+              <button type="button" class="btn btn-outline-secondary btn-sm py-0" onclick="selectAllOptions('productsSelect', false)">Clear</button>
+            </div>
           </div>
-          <div class="col-md-4">
-            <label class="form-label fw-semibold small">Shop</label>
-            <select name="shop" class="form-select">
-              <option value="">-- Any --</option>
+
+          <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-1">
+              <label class="form-label fw-semibold small mb-0">Shops (Multiple)</label>
+              <div class="form-check form-check-inline mb-0">
+                <input class="form-check-input" type="checkbox" name="apply_to_all_shops" id="allShopsChk" {% if offer.apply_to_all_shops %}checked{% endif %}>
+                <label class="form-check-label small fw-semibold text-primary" for="allShopsChk">All Shops</label>
+              </div>
+            </div>
+            <select name="shops" id="shopsSelect" class="form-select" multiple size="4" {% if offer.apply_to_all_shops %}disabled{% endif %}>
               {% for s in shops %}
-                <option value="{{ s.id }}" {% if offer.shop_id == s.id %}selected{% endif %}>{{ s.shop_name }}</option>
+                <option value="{{ s.id }}" {% if s in offer.shops.all or offer.shop_id == s.id %}selected{% endif %}>{{ s.shop_name }}</option>
               {% endfor %}
             </select>
+            <div class="d-flex gap-2 mt-1">
+              <button type="button" class="btn btn-outline-secondary btn-sm py-0" onclick="selectAllOptions('shopsSelect', true)">Select All</button>
+              <button type="button" class="btn btn-outline-secondary btn-sm py-0" onclick="selectAllOptions('shopsSelect', false)">Clear</button>
+            </div>
           </div>
           <div class="col-12">
             <div class="form-check">
@@ -83,6 +113,11 @@
 
 {% block extra_js %}
 <script>
+function selectAllOptions(id, selected) {
+  const sel = document.getElementById(id);
+  for (const opt of sel.options) opt.selected = selected;
+}
+
 (function() {
   const startEl = document.getElementById('startDate');
   const endEl = document.getElementById('endDate');
@@ -102,6 +137,18 @@
   }
   typeEl.addEventListener('change', syncDiscountMax);
   syncDiscountMax();
+
+  const allCat = document.getElementById('allCategoriesChk');
+  const catSel = document.getElementById('categoriesSelect');
+  allCat.addEventListener('change', function() { catSel.disabled = this.checked; });
+
+  const allProd = document.getElementById('allProductsChk');
+  const prodSel = document.getElementById('productsSelect');
+  allProd.addEventListener('change', function() { prodSel.disabled = this.checked; });
+
+  const allShop = document.getElementById('allShopsChk');
+  const shopSel = document.getElementById('shopsSelect');
+  allShop.addEventListener('change', function() { shopSel.disabled = this.checked; });
 })();
 </script>
 {% endblock %}
