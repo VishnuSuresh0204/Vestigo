@@ -1,21 +1,85 @@
 {% extends 'ADMIN/commen.html' %}
 
-{% block title %}Update Report | Vestigo Admin{% endblock %}
+{% block title %}Report Details | Vestigo Admin{% endblock %}
 
 {% block content %}
 <div class="row justify-content-center">
-  <div class="col-md-8 col-lg-7">
-    <div class="card border-0 shadow-sm rounded-4 p-4">
-      <h4 class="fw-bold mb-2">{{ report.subject }}</h4>
-      <p class="small text-muted mb-3">
-        Reported by <strong>{{ report.user.name }}</strong> &bull; Type: {{ report.report_type|title }}
-        {% if report.shop %} &bull; Shop: {{ report.shop.shop_name }}{% endif %}
-        {% if report.product %} &bull; Product: {{ report.product.product_name }}{% endif %}
-      </p>
-      <div class="bg-light p-3 rounded-3 mb-4 small">{{ report.description }}</div>
+  <div class="col-lg-9">
+    <div class="mb-3">
+      <a href="{% url 'admin_view_reports' %}" class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-left me-1"></i> Back to Reports</a>
+    </div>
 
-      <form method="post">
+    <div class="card border-0 shadow-sm rounded-4 p-4">
+      <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
+        <div>
+          <span class="badge bg-secondary-subtle text-dark text-uppercase mb-2">{{ report.report_type }} Report</span>
+          <h4 class="fw-bold mb-1">{{ report.subject }}</h4>
+          <p class="small text-muted mb-0">
+            Submitted on {{ report.created_at|date:"M d, Y H:i" }} &bull; Last updated {{ report.updated_at|date:"M d, Y H:i" }}
+          </p>
+        </div>
+        <span class="badge fs-6 bg-{% if report.status == 'resolved' %}success{% elif report.status == 'rejected' %}danger{% elif report.status == 'reviewing' %}info{% else %}warning text-dark{% endif %}">
+          {{ report.status|title }}
+        </span>
+      </div>
+
+      <div class="row g-3 small mb-4">
+        <div class="col-md-6">
+          <div class="bg-light p-3 rounded-3 h-100">
+            <h6 class="fw-bold mb-2">Reporter Details</h6>
+            <div><strong>Name:</strong> {{ report.user.name }}</div>
+            <div><strong>Email:</strong> {{ report.user.email }}</div>
+            <div><strong>Phone:</strong> {{ report.user.phone|default:"-" }}</div>
+          </div>
+        </div>
+        <div class="col-md-6">
+          <div class="bg-light p-3 rounded-3 h-100">
+            <h6 class="fw-bold mb-2">Related Entities</h6>
+            <div><strong>Shop:</strong> {% if report.shop %}{{ report.shop.shop_name }} ({{ report.shop.phone }}){% else %}-{% endif %}</div>
+            <div><strong>Product:</strong> {% if report.product %}{{ report.product.product_name }} (₹{{ report.product.price }}){% else %}-{% endif %}</div>
+            <div><strong>Order:</strong> {% if report.order %}{{ report.order.order_number }} — {{ report.order.get_order_status_display }}{% else %}-{% endif %}</div>
+            <div><strong>Enquiry:</strong> {% if report.enquiry %}{{ report.enquiry.subject }} ({{ report.enquiry.status|title }}){% else %}-{% endif %}</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="mb-4">
+        <h6 class="fw-bold">Report Description</h6>
+        <div class="bg-light p-3 rounded-3 small">{{ report.description }}</div>
+      </div>
+
+      {% if report.order %}
+      <div class="mb-4">
+        <h6 class="fw-bold">Reported Order Details ({{ report.order.order_number }})</h6>
+        <div class="bg-light p-3 rounded-3 small">
+          <div class="mb-2">
+            <strong>Delivery Address:</strong> {{ report.order.delivery_address }} &bull;
+            <strong>Payment:</strong> {{ report.order.get_payment_method_display }} ({{ report.order.get_payment_status_display }}) &bull;
+            <strong>Total:</strong> ₹{{ report.order.total_amount }}
+          </div>
+          <ul class="mb-0 ps-3">
+            {% for item in report.order.items.all %}
+              <li>{{ item.product.product_name }} &times; {{ item.quantity }} (₹{{ item.subtotal }})</li>
+            {% endfor %}
+          </ul>
+        </div>
+      </div>
+      {% endif %}
+
+      {% if report.enquiry %}
+      <div class="mb-4">
+        <h6 class="fw-bold">Reported Enquiry Details</h6>
+        <div class="bg-light p-3 rounded-3 small">
+          <div class="mb-1"><strong>Subject:</strong> {{ report.enquiry.subject }}</div>
+          <div class="mb-1"><strong>Message:</strong> {{ report.enquiry.message }}</div>
+          <div><strong>Shop Reply:</strong> {{ report.enquiry.reply|default:"No reply yet" }}</div>
+        </div>
+      </div>
+      {% endif %}
+
+      <form method="post" class="border-top pt-4">
         {% csrf_token %}
+        <h6 class="fw-bold mb-3">Update Report Status</h6>
         <div class="mb-3">
           <label class="form-label fw-semibold small">Status</label>
           <select name="status" class="form-select" required>
