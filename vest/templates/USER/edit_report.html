@@ -1,0 +1,35 @@
+{% extends 'USER/commen.html' %}
+
+{% block title %}Edit Report | Vestigo{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-7 col-lg-6">
+    <div class="card border-0 shadow-sm rounded-4 p-4">
+      <h4 class="fw-bold mb-1">Edit Report</h4>
+      <p class="text-muted small mb-4">
+        Type: <span class="text-uppercase fw-semibold">{{ report.report_type }}</span>
+        {% if report.order %} &bull; Order: {{ report.order.order_number }}{% endif %}
+        {% if report.enquiry %} &bull; Enquiry: {{ report.enquiry.subject }}{% endif %}
+        {% if report.product %} &bull; Product: {{ report.product.product_name }}{% endif %}
+        {% if report.shop %} &bull; Shop: {{ report.shop.shop_name }}{% endif %}
+      </p>
+      <form method="post">
+        {% csrf_token %}
+        <div class="mb-3">
+          <label class="form-label fw-semibold small">Subject <span class="text-danger">*</span></label>
+          <input type="text" name="subject" class="form-control" value="{{ report.subject }}" required>
+        </div>
+        <div class="mb-4">
+          <label class="form-label fw-semibold small">Description <span class="text-danger">*</span></label>
+          <textarea name="description" class="form-control" rows="4" required>{{ report.description }}</textarea>
+        </div>
+        <div class="d-flex gap-2">
+          <button type="submit" class="btn btn-teal">Save Changes</button>
+          <a href="{% url 'user_view_reports' %}" class="btn btn-outline-secondary">Cancel</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}
