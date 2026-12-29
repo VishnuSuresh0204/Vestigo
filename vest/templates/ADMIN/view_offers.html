@@ -3,9 +3,20 @@
 {% block title %}Offers & Discounts | Vestigo Admin{% endblock %}
 
 {% block content %}
-<div class="d-flex justify-content-between align-items-center mb-4">
-  <h3 class="fw-bold mb-0">Offers &amp; Discounts</h3>
-  <a href="{% url 'admin_add_offer' %}" class="btn btn-primary btn-sm"><i class="bi bi-plus-lg me-1"></i> Add Offer</a>
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+  <div>
+    <h3 class="fw-bold mb-1">Offers &amp; Discounts</h3>
+    <p class="text-muted small mb-0">Total: {{ offers|length }} offer{{ offers|length|pluralize }}</p>
+  </div>
+  <div class="d-flex flex-wrap gap-2 align-items-center">
+    <input type="text" id="offerSearch" class="form-control form-control-sm" style="width:210px;" placeholder="Search offers...">
+    <select id="offerStatusFilter" class="form-select form-select-sm" style="width:130px;">
+      <option value="all">All Status</option>
+      <option value="active">Active</option>
+      <option value="inactive">Inactive</option>
+    </select>
+    <a href="{% url 'admin_add_offer' %}" class="btn btn-primary btn-sm text-nowrap"><i class="bi bi-plus-lg me-1"></i> Add Offer</a>
+  </div>
 </div>
 
 <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
@@ -13,22 +24,24 @@
     <table class="table table-hover align-middle mb-0">
       <thead class="table-light">
         <tr>
-          <th>Title</th>
-          <th>Discount</th>
-          <th>Target</th>
-          <th>Validity</th>
+          <th style="min-width:190px;">Title</th>
+          <th class="text-nowrap">Discount</th>
+          <th style="min-width:250px;">Targets</th>
+          <th class="text-nowrap">Validity</th>
           <th>Status</th>
-          <th class="text-end">Actions</th>
+          <th class="text-end text-nowrap">Actions</th>
         </tr>
       </thead>
-      <tbody>
+      <tbody id="offersTableBody">
         {% for offer in offers %}
-        <tr>
+        <tr class="offer-row" data-title="{{ offer.title|lower }}" data-status="{% if offer.is_active %}active{% else %}inactive{% endif %}">
           <td>
             <div class="fw-bold">{{ offer.title }}</div>
-            <small class="text-muted">{{ offer.description|truncatechars:60 }}</small>
+            {% if offer.description %}
+              <small class="text-muted d-block">{{ offer.description|truncatechars:50 }}</small>
+            {% endif %}
           </td>
-          <td>
+          <td class="text-nowrap">
             {% if offer.discount_type == 'percentage' %}
               <span class="badge bg-info text-dark">{{ offer.discount_value }}% OFF</span>
             {% else %}
@@ -36,13 +49,47 @@
             {% endif %}
           </td>
           <td class="small">
-            {% if offer.product %}<div>Product: {{ offer.product.product_name }}</div>{% endif %}
-            {% if offer.category %}<div>Category: {{ offer.category.name }}</div>{% endif %}
-            {% if offer.shop %}<div>Shop: {{ offer.shop.shop_name }}</div>{% endif %}
-            {% if not offer.product and not offer.category and not offer.shop %}<span class="text-muted">All</span>{% endif %}
+            <div class="d-flex flex-wrap gap-1 mb-1">
+              {% if offer.apply_to_all_products %}<span class="badge bg-primary">All Products</span>{% endif %}
+              {% if offer.apply_to_all_categories %}<span class="badge bg-success">All Categories</span>{% endif %}
+              {% if offer.apply_to_all_shops %}<span class="badge bg-warning text-dark">All Shops</span>{% endif %}
+            </div>
+
+            {% with prods=offer.products.all cats=offer.categories.all shps=offer.shops.all %}
+              {% if prods %}
+                <div class="text-truncate" style="max-width:300px;">
+                  <strong>Products ({{ prods|length }}):</strong>
+                  {% for p in prods|slice:":2" %}{{ p.product_name }}{% if not forloop.last %}, {% endif %}{% endfor %}
+                  {% if prods|length > 2 %}<span class="badge bg-light text-dark border">+{{ prods|length|add:"-2" }} more</span>{% endif %}
+                </div>
+              {% elif offer.product %}
+                <div><strong>Product:</strong> {{ offer.product.product_name }}</div>
+              {% endif %}
+
+              {% if cats %}
+                <div class="text-truncate" style="max-width:300px;">
+                  <strong>Categories ({{ cats|length }}):</strong>
+                  {% for c in cats|slice:":2" %}{{ c.name }}{% if not forloop.last %}, {% endif %}{% endfor %}
+                  {% if cats|length > 2 %}<span class="badge bg-light text-dark border">+{{ cats|length|add:"-2" }} more</span>{% endif %}
+                </div>
+              {% elif offer.category %}
+                <div><strong>Category:</strong> {{ offer.category.name }}</div>
+              {% endif %}
+
+              {% if shps %}
+                <div class="text-truncate" style="max-width:300px;">
+                  <strong>Shops ({{ shps|length }}):</strong>
+                  {% for s in shps|slice:":2" %}{{ s.shop_name }}{% if not forloop.last %}, {% endif %}{% endfor %}
+                  {% if shps|length > 2 %}<span class="badge bg-light text-dark border">+{{ shps|length|add:"-2" }} more</span>{% endif %}
+                </div>
+              {% elif offer.shop %}
+                <div><strong>Shop:</strong> {{ offer.shop.shop_name }}</div>
+              {% endif %}
+            {% endwith %}
           </td>
-          <td class="small text-muted">
-            {{ offer.start_date|date:"M d, Y" }} - {{ offer.end_date|date:"M d, Y" }}
+          <td class="small text-muted text-nowrap">
+            <div>{{ offer.start_date|date:"M d, Y H:i" }}</div>
+            <div>to {{ offer.end_date|date:"M d, Y H:i" }}</div>
           </td>
           <td>
             {% if offer.is_active %}
@@ -51,7 +98,7 @@
               <span class="badge bg-secondary">Inactive</span>
             {% endif %}
           </td>
-          <td class="text-end">
+          <td class="text-end text-nowrap">
             <a href="{% url 'admin_edit_offer' offer.id %}" class="btn btn-outline-primary btn-sm">Edit</a>
             <form method="post" action="{% url 'admin_delete_offer' offer.id %}" class="d-inline">
               {% csrf_token %}
@@ -66,4 +113,27 @@
     </table>
   </div>
 </div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function() {
+  const searchEl = document.getElementById('offerSearch');
+  const statusEl = document.getElementById('offerStatusFilter');
+  const rows = document.querySelectorAll('.offer-row');
+
+  function filterRows() {
+    const q = searchEl.value.trim().toLowerCase();
+    const st = statusEl.value;
+    rows.forEach(row => {
+      const matchTitle = !q || row.dataset.title.includes(q);
+      const matchStatus = st === 'all' || row.dataset.status === st;
+      row.style.display = (matchTitle && matchStatus) ? '' : 'none';
+    });
+  }
+
+  searchEl.addEventListener('input', filterRows);
+  statusEl.addEventListener('change', filterRows);
+})();
+</script>
 {% endblock %}
